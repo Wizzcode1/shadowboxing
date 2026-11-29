@@ -7,6 +7,9 @@ build/
 coverage/
 .angular/
 
+# MediaPipe models, downloaded with `pnpm models:fetch`
+apps/web/public/models/
+
 # Logs
 *.log
 npm-debug.log*

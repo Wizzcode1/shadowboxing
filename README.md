@@ -13,13 +13,14 @@ Plan: [`ROADMAP.md`](ROADMAP.md), kontekst dla agentów: [`AGENTS.md`](AGENTS.md
 
 ## Komendy (z roota)
 
-| Komenda        | Opis                                       |
-| -------------- | ------------------------------------------ |
-| `pnpm install` | instalacja zależności                      |
-| `pnpm dev`     | serwer deweloperski aplikacji (`apps/web`) |
-| `pnpm lint`    | ESLint dla całego workspace                |
-| `pnpm test`    | wszystkie testy                            |
-| `pnpm build`   | build wszystkich pakietów i aplikacji      |
+| Komenda             | Opis                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm install`      | instalacja zależności                                                                  |
+| `pnpm models:fetch` | pobranie modeli MediaPipe do `apps/web/public/models/` (wymagane raz przed `pnpm dev`) |
+| `pnpm dev`          | serwer deweloperski aplikacji (`apps/web`)                                             |
+| `pnpm lint`         | ESLint dla całego workspace                                                            |
+| `pnpm test`         | wszystkie testy                                                                        |
+| `pnpm build`        | build wszystkich pakietów i aplikacji                                                  |
 
 ## Struktura
 

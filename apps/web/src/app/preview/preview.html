@@ -1,0 +1,94 @@
+<section class="preview">
+  <div class="controls">
+    @if (camera.state() !== 'active') {
+      <button type="button" [disabled]="camera.state() === 'requesting'" (click)="startCamera()">
+        Włącz kamerę
+      </button>
+    }
+
+    <label>
+      Kamera
+      <select [disabled]="camera.devices().length === 0" (change)="selectCamera($event)">
+        @for (device of camera.devices(); track device.deviceId) {
+          <option
+            [value]="device.deviceId"
+            [selected]="device.deviceId === camera.selectedDeviceId()"
+          >
+            {{ device.label }}
+          </option>
+        } @empty {
+          <option>domyślna</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Model
+      <select (change)="selectModel($event)">
+        @for (model of models; track model) {
+          <option [value]="model" [selected]="model === pose.model()">{{ model }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @switch (camera.state()) {
+    @case ('requesting') {
+      <p class="message">Czekam na dostęp do kamery…</p>
+    }
+    @case ('denied') {
+      <p class="message error" role="alert">
+        Brak dostępu do kamery. Zezwól tej stronie na korzystanie z kamery w ustawieniach
+        przeglądarki (ikona obok paska adresu), a następnie kliknij „Włącz kamerę” ponownie.
+      </p>
+    }
+    @case ('error') {
+      <p class="message error" role="alert">
+        Nie udało się uruchomić kamery. Sprawdź, czy jest podłączona i czy nie używa jej inny
+        program, a następnie kliknij „Włącz kamerę” ponownie.
+      </p>
+    }
+  }
+
+  @switch (pose.status()) {
+    @case ('loading') {
+      <p class="message">Ładowanie modelu…</p>
+    }
+    @case ('model-missing') {
+      <p class="message error" role="alert">
+        Nie znaleziono pliku modelu. Uruchom <code>pnpm models:fetch</code> i odśwież stronę.
+      </p>
+    }
+    @case ('error') {
+      <p class="message error" role="alert">
+        Nie udało się uruchomić wykrywania pozy. Szczegóły znajdziesz w konsoli przeglądarki.
+      </p>
+    }
+  }
+
+  <div class="stage" [hidden]="camera.state() !== 'active'">
+    <video
+      #video
+      autoplay
+      playsinline
+      [class.mirrored]="mirrored"
+      [muted]="true"
+      [srcObject]="camera.stream()"
+    ></video>
+    <canvas #overlay></canvas>
+    <dl class="stats">
+      <div>
+        <dt>FPS</dt>
+        <dd>{{ pose.stats().fps | number: '1.0-0' }}</dd>
+      </div>
+      <div>
+        <dt>Inferencja</dt>
+        <dd>{{ pose.stats().inferenceMs | number: '1.1-1' }} ms</dd>
+      </div>
+      <div>
+        <dt>Backend</dt>
+        <dd>{{ pose.delegate() ?? '—' }}</dd>
+      </div>
+    </dl>
+  </div>
+</section>

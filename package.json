@@ -15,7 +15,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "contracts:generate": "tsx packages/pose-recording/cli/generate-contracts.ts",
-    "pose:validate": "tsx packages/pose-recording/cli/pose-validate.ts"
+    "pose:validate": "tsx packages/pose-recording/cli/pose-validate.ts",
+    "models:fetch": "pnpm --filter web models:fetch"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,2 @@
+export type PoseEventType =
+  'DODGE_LEFT' | 'DODGE_RIGHT' | 'DUCK' | 'RETURN_NEUTRAL' | 'TRACKING_LOST' | 'TRACKING_RESTORED';

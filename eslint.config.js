@@ -1,0 +1,49 @@
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import angular from 'angular-eslint';
+import prettier from 'eslint-config-prettier';
+
+const FORBIDDEN_FRAMEWORK_IMPORTS = [
+  { group: ['@angular/*'], message: 'Angular is allowed only in apps/web (ADR-0003).' },
+  {
+    group: ['three', 'three/*'],
+    message: 'Three.js is allowed only in renderer-three and apps/web.',
+  },
+  { group: ['@mediapipe/*'], message: 'MediaPipe is allowed only in apps/web (ADR-0002).' },
+];
+
+export default tseslint.config(
+  {
+    ignores: ['**/dist/**', '**/node_modules/**', '**/.angular/**', '**/coverage/**'],
+  },
+  {
+    files: ['**/*.ts'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+  },
+  {
+    files: ['apps/web/**/*.ts'],
+    extends: [...angular.configs.tsRecommended],
+    processor: angular.processInlineTemplates,
+    rules: {
+      '@angular-eslint/directive-selector': [
+        'error',
+        { type: 'attribute', prefix: 'app', style: 'camelCase' },
+      ],
+      '@angular-eslint/component-selector': [
+        'error',
+        { type: 'element', prefix: 'app', style: 'kebab-case' },
+      ],
+    },
+  },
+  {
+    files: ['apps/web/**/*.html'],
+    extends: [...angular.configs.templateRecommended],
+  },
+  {
+    files: ['packages/pose-core/**/*.ts', 'packages/pose-recording/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: FORBIDDEN_FRAMEWORK_IMPORTS }],
+    },
+  },
+  prettier,
+);

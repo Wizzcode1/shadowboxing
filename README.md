@@ -1,0 +1,27 @@
+# ShadowBoxing
+
+Aplikacja do shadowboxingu w przeglądarce: kamera PC → MediaPipe Pose Landmarker → zdarzenia (uniki) → wizualizacja 3D.
+Plan: [`ROADMAP.md`](ROADMAP.md), kontekst dla agentów: [`AGENTS.md`](AGENTS.md).
+
+## Wymagania
+
+- Node.js LTS (zob. `.nvmrc`, `engines` w `package.json`)
+- pnpm 12 (`corepack enable` lub `npm i -g pnpm`)
+- Windows 11 / PowerShell (skrypty są wieloplatformowe)
+
+## Komendy (z roota)
+
+| Komenda        | Opis                                       |
+| -------------- | ------------------------------------------ |
+| `pnpm install` | instalacja zależności                      |
+| `pnpm dev`     | serwer deweloperski aplikacji (`apps/web`) |
+| `pnpm lint`    | ESLint dla całego workspace                |
+| `pnpm test`    | wszystkie testy                            |
+| `pnpm build`   | build wszystkich pakietów i aplikacji      |
+
+## Struktura
+
+- `apps/web` — Angular (zoneless, standalone, Signals)
+- `packages/pose-core` — czysty TS (bez DOM i frameworków), logika detekcji
+
+Granice importów egzekwuje ESLint (`no-restricted-imports`), zob. ADR-0003.

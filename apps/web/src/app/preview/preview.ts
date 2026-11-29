@@ -15,7 +15,7 @@ import { POSE_CONNECTIONS, POSE_MODELS, PoseService, type PoseModel } from '../p
 import { drawSkeleton } from '../pose/skeleton-overlay';
 
 /** The preview is shown mirrored (CSS for the video, mapped coordinates for the overlay). */
-const DISPLAY_MIRRORED = true;
+export const DISPLAY_MIRRORED = true;
 
 @Component({
   imports: [DecimalPipe],

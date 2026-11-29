@@ -1,0 +1,151 @@
+@let snap = snapshot();
+<section class="recorder">
+  <h2>Rejestrator nagrań</h2>
+
+  <fieldset class="form" [disabled]="recording()">
+    <label>
+      Scenariusz
+      <input type="text" [value]="scenario()" (input)="setScenario($event)" />
+    </label>
+
+    <label>
+      Garda
+      <select (change)="setStance($event)">
+        @for (value of stances; track value) {
+          <option [value]="value" [selected]="value === stance()">{{ value }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      Tryb
+      <select (change)="setMode($event)">
+        @for (value of modes; track value) {
+          <option [value]="value" [selected]="value === mode()">{{ value }}</option>
+        }
+      </select>
+    </label>
+
+    @if (mode() === 'cue') {
+      <div class="labels">
+        @for (label of cueLabels; track label) {
+          <label>
+            <input
+              type="checkbox"
+              [checked]="labels().includes(label)"
+              (change)="toggleLabel(label, $event)"
+            />
+            {{ cueText[label] }}
+          </label>
+        }
+      </div>
+
+      <label>
+        Odstęp min (ms)
+        <input
+          type="number"
+          step="100"
+          [value]="minGapMs()"
+          (input)="setNumber('minGapMs', $event)"
+        />
+      </label>
+      <label>
+        Odstęp max (ms)
+        <input
+          type="number"
+          step="100"
+          [value]="maxGapMs()"
+          (input)="setNumber('maxGapMs', $event)"
+        />
+      </label>
+      <label>
+        Ziarno RNG
+        <input type="number" step="1" [value]="seed()" (input)="setNumber('seed', $event)" />
+      </label>
+    }
+  </fieldset>
+
+  <div class="actions">
+    <label>
+      <input type="checkbox" [checked]="soundEnabled()" (change)="setSound($event)" />
+      Sygnał dźwiękowy
+    </label>
+
+    @if (recording()) {
+      <button type="button" (click)="stop()">Zatrzymaj</button>
+    } @else {
+      <button type="button" [disabled]="!canStart()" (click)="start()">Start nagrania</button>
+    }
+    <span class="hint">Limit nagrania: {{ maxMinutes }} min.</span>
+  </div>
+
+  @if (!recording()) {
+    @for (error of errors(); track error) {
+      <p class="message error" role="alert">{{ error }}</p>
+    }
+    @if (camera.state() !== 'active' || pose.status() !== 'ready') {
+      <p class="message">
+        Włącz kamerę i poczekaj na załadowanie modelu, aby rozpocząć nagrywanie.
+      </p>
+    }
+  }
+
+  <div class="banner" [class.cue]="snap?.activeCue" aria-live="polite">
+    @if (snap; as s) {
+      @if (s.activeCue; as cue) {
+        <span class="cue-text">{{ cueText[cue] }}</span>
+      } @else if (s.phase === 'countdown') {
+        <span class="cue-text">{{ s.countdownSeconds }}</span>
+      } @else if (s.phase === 'hold') {
+        <span class="instruction">Stój nieruchomo w gardzie</span>
+      } @else if (mode() === 'hotkey') {
+        <span class="instruction">← lewo · → prawo · ↓ duck · spacja neutralnie</span>
+      } @else {
+        <span class="instruction">Nagrywanie…</span>
+      }
+    }
+  </div>
+
+  @if (snap; as s) {
+    <dl class="counters">
+      <div>
+        <dt>Czas</dt>
+        <dd>{{ formatTime(s.elapsedMs) }}</dd>
+      </div>
+      <div>
+        <dt>Klatki</dt>
+        <dd>{{ s.frames }}</dd>
+      </div>
+      <div>
+        <dt>Z osobą</dt>
+        <dd>{{ s.frames ? (s.framesWithPerson / s.frames) * 100 : (0 | number: '1.0-0') }}%</dd>
+      </div>
+      <div>
+        <dt>Cue</dt>
+        <dd>{{ s.cues }}</dd>
+      </div>
+      <div>
+        <dt>Mark</dt>
+        <dd>{{ s.marks }}</dd>
+      </div>
+    </dl>
+  }
+
+  @if (notice(); as text) {
+    <p class="message" role="status">{{ text }}</p>
+  }
+
+  @if (finished(); as result) {
+    <div class="result">
+      <p>
+        Nagranie gotowe: <code>{{ result.fileName }}</code> ({{
+          formatTime(result.summary.elapsedMs)
+        }}, {{ result.summary.frames }} klatek, {{ result.summary.cues }} cue,
+        {{ result.summary.marks }} mark).
+      </p>
+      <button type="button" (click)="save()">Zapisz plik</button>
+    </div>
+  }
+
+  <app-preview />
+</section>

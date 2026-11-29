@@ -14,7 +14,7 @@ Aplikacja do shadowboxingu: kamera PC wykrywa ruch ciała, na ekranie przeciwnik
 ## Etap 0 — Fundamenty `[MVP1]`
 
 - [x] **0.1** Workspace pnpm, aplikacja Angular, Vitest, lint, granice modułów `[MVP1]` — `docs/tasks/0.1-workspace-setup.md`
-- [ ] **0.2** CI w GitHub Actions (lint, test, build) `[MVP1]` — `docs/tasks/0.2-ci.md`
+- [x] **0.2** CI w GitHub Actions (lint, test, build) `[MVP1]` — `docs/tasks/0.2-ci.md`
 - [ ] **0.3** Kontrakt nagrań `sbx-pose` v1: typy, schema, parser, zapis, walidator CLI `[MVP1]` — `docs/tasks/0.3-pose-recording-contract.md`
 - [ ] **0.4** Kamera + MediaPipe Pose Landmarker + nakładka szkieletu + licznik FPS `[MVP1]` — `docs/tasks/0.4-camera-mediapipe.md`
 - [ ] **0.5** Rejestrator nagrań (tryb podpowiedzi i tryb hotkey) `[MVP1]` — `docs/tasks/0.5-recorder.md`

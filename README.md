@@ -1,5 +1,7 @@
 # ShadowBoxing
 
+[![CI](https://github.com/Wizzcode1/shadowboxing/actions/workflows/ci.yml/badge.svg)](https://github.com/Wizzcode1/shadowboxing/actions/workflows/ci.yml)
+
 Aplikacja do shadowboxingu w przeglądarce: kamera PC → MediaPipe Pose Landmarker → zdarzenia (uniki) → wizualizacja 3D.
 Plan: [`ROADMAP.md`](ROADMAP.md), kontekst dla agentów: [`AGENTS.md`](AGENTS.md).
 

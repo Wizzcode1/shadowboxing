@@ -10,6 +10,9 @@ coverage/
 # MediaPipe models, downloaded with `pnpm models:fetch`
 apps/web/public/models/
 
+# Output of `pnpm eval:pose --json`
+pose-eval.result.json
+
 # Logs
 *.log
 npm-debug.log*

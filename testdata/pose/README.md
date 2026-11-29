@@ -27,3 +27,12 @@ pnpm pose:validate (Get-ChildItem testdata/pose/<scenario>/*.pose.jsonl.gz).Full
 ```
 
 The validator prints frame count, duration, effective FPS, share of frames with a person and `cue`/`mark` counts per label, and exits with a non-zero code on any error.
+
+## Detection evaluation
+
+```powershell
+pnpm eval:pose [--dir testdata/pose] [--detector <name>] [--json] [--out <file>]
+pnpm eval:pose --dir testdata/pose/_synthetic --detector fake
+```
+
+Runs a registered detector over every `*.pose.jsonl[.gz]` under `--dir` and prints per-file and per-label TP/FP/FN, precision, recall, `cue → event` latency (median, p90) and false alarms per minute. Matching windows and target values come from `pose-eval.config.json` (targets are informational only for now). Scenarios named `neutral_*` / `neutral-*` (header `scenario` or top-level directory) count every detected dodge as a false alarm. `--json` writes `pose-eval.result.json` (or `--out <file>`). The `fake` detector emits one `DODGE_LEFT` on the last frame and exists only to exercise the tooling.

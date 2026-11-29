@@ -1,0 +1,12 @@
+{
+  "matching": {
+    "cueWindowStartMs": 100,
+    "cueWindowEndMs": 1500,
+    "markToleranceMs": 250
+  },
+  "targets": {
+    "recall": 0.9,
+    "precision": 0.9,
+    "maxNeutralFalseAlarmsPerMinute": 1
+  }
+}

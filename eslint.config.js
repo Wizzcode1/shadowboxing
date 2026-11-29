@@ -45,5 +45,21 @@ export default tseslint.config(
       'no-restricted-imports': ['error', { patterns: FORBIDDEN_FRAMEWORK_IMPORTS }],
     },
   },
+  {
+    // Library code must stay platform-neutral (browser + Node); Node APIs only in cli/.
+    files: ['packages/pose-recording/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...FORBIDDEN_FRAMEWORK_IMPORTS,
+            { group: ['node:*'], message: 'Node APIs are allowed only in pose-recording/cli.' },
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', 'process', 'Buffer', 'require', '__dirname', '__filename'],
+    },
+  },
   prettier,
 );

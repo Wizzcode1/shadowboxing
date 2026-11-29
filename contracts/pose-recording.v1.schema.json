@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "header"
+        },
+        "format": {
+          "type": "string",
+          "const": "sbx-pose"
+        },
+        "v": {
+          "type": "number",
+          "const": 1
+        },
+        "landmarkSchema": {
+          "type": "string",
+          "const": "mediapipe-pose-33"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "mpVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fps": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "w": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "h": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "displayMirrored": {
+          "type": "boolean"
+        },
+        "stance": {
+          "type": "string",
+          "enum": [
+            "orthodox",
+            "southpaw"
+          ]
+        },
+        "created": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+        },
+        "scenario": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "format",
+        "v",
+        "landmarkSchema",
+        "model",
+        "mpVersion",
+        "fps",
+        "w",
+        "h",
+        "displayMirrored",
+        "stance",
+        "created"
+      ],
+      "title": "header",
+      "description": "First line of a recording."
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "frame"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Milliseconds since recording start."
+        },
+        "lm": {
+          "anyOf": [
+            {
+              "minItems": 165,
+              "maxItems": 165,
+              "type": "array",
+              "items": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "description": "33 x [x, y, z, visibility, presence], normalized, raw (non-mirrored) image space; only presence may be null."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "wlm": {
+          "anyOf": [
+            {
+              "minItems": 99,
+              "maxItems": 99,
+              "type": "array",
+              "items": {
+                "type": "number"
+              },
+              "description": "33 x [x, y, z] in meters."
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "t",
+        "lm",
+        "wlm"
+      ],
+      "title": "frame",
+      "description": "Pose landmarks for one camera frame; lm is null without a person."
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "cue"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Milliseconds since recording start."
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "DODGE_LEFT",
+            "DODGE_RIGHT",
+            "DUCK",
+            "NEUTRAL"
+          ],
+          "description": "Left/right from the user perspective."
+        }
+      },
+      "required": [
+        "type",
+        "t",
+        "label"
+      ],
+      "title": "cue",
+      "description": "Moment a prompt was shown by the recorder."
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "mark"
+        },
+        "t": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Milliseconds since recording start."
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "DODGE_LEFT",
+            "DODGE_RIGHT",
+            "DUCK",
+            "NEUTRAL"
+          ],
+          "description": "Left/right from the user perspective."
+        },
+        "src": {
+          "type": "string",
+          "const": "hotkey"
+        }
+      },
+      "required": [
+        "type",
+        "t",
+        "label",
+        "src"
+      ],
+      "title": "mark",
+      "description": "Manual annotation."
+    }
+  ],
+  "title": "sbx-pose v1 line",
+  "description": "One JSON Lines entry of an sbx-pose v1 recording (ADR-0007)."
+}

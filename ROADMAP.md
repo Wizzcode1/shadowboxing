@@ -4,10 +4,10 @@ Aplikacja do shadowboxingu: kamera PC wykrywa ruch ciała, na ekranie przeciwnik
 
 **Zasady**
 - ID kroków są stałe. Nowe kroki dostają nowe ID, istniejących nie przenumerowujemy.
-- Tag `[MVP1]` = krok wchodzi do MVP 1. `[MANUAL]` = krok dla człowieka, nie dla Copilota.
+- Tag `[MVP1]` / `[MVP2]` = krok wchodzi do MVP 1 / MVP 2. `[MANUAL]` = krok dla człowieka, nie dla Copilota.
 - Nic z etapu n+1 nie wchodzi do etapu n.
 - Każdy krok = jedna sesja Copilota: `/do-task <ID>`, specyfikacja w `docs/tasks/<ID>-*.md`.
-- Decyzje architektoniczne: `docs/adr/`. Specyfikacja MVP 1: `docs/mvp1-spec.md`.
+- Decyzje architektoniczne: `docs/adr/`. Specyfikacje: `docs/mvp1-spec.md` (MVP 1), `docs/mvp2-spec.md` (MVP 2).
 
 ---
 
@@ -32,9 +32,23 @@ Aplikacja do shadowboxingu: kamera PC wykrywa ruch ciała, na ekranie przeciwnik
 
 ---
 
-## Kolejne etapy (zarys — szczegóły po zamknięciu MVP 1)
+## MVP 2 — Przeciwnik atakuje (tylko on bije), sygnalizacja trafienia
 
-- **MVP 2** — Przeciwnik z biblioteki atakuje (tylko on bije), sygnalizacja trafienia; `game-core`, kompilator zawodników w TS (ADR-0004, ADR-0008).
+**Warunek wejścia:** `pnpm test` zielone, w tym bramka metryk z 1.4 (`docs/tuning/1.4-results.md`). Stan 2026-11-30: `pnpm eval:pose` — recall 0.31, precision 0.58 na zestawie kontrolnym → **niespełniony**; krok 2.1 zależy od 1.4.
+
+- [ ] **2.1** Pakiet `game-core` + kontrakt `sbx-fighters` v1 (Zod, JSON Schema), granice modułów `[MVP2]` — `docs/tasks/2.1-game-core-fighters-contract.md`
+- [ ] **2.2** Kompilator zawodników `tools/fighter-compiler`: CSV → parametry, archetyp, mix ciosów → `fighters.v1.json` `[MVP2]` — `docs/tasks/2.2-fighter-compiler.md`
+- [ ] **2.3** Dane zawodników, zmienione nazwiska, biblioteka `data/fighters/fighters.v1.json` `[MVP2]` `[MANUAL]` — `docs/tasks/2.3-fighter-library-data.md`
+- [ ] **2.4** Planer ataków przeciwnika (PRNG z seedem, tempo, kombinacje, rodzaje ciosów) `[MVP2]` — `docs/tasks/2.4-attack-planner.md`
+- [ ] **2.5** Silnik walki: fazy ciosu, rozstrzyganie trafienie/unik, pauza `[MVP2]` — `docs/tasks/2.5-fight-engine.md`
+- [ ] **2.6** Scena walki w Three.js: widok zza pleców, manekin przeciwnika, animacje ciosów, efekt trafienia `[MVP2]` — `docs/tasks/2.6-renderer-fight-scene.md`
+- [ ] **2.7** Widok „Walka”: przeciwnik z biblioteki, HUD, sygnalizacja trafienia `[MVP2]` — `docs/tasks/2.7-fight-view.md`
+- [ ] **2.8** Playtest walki i notatki strojenia `[MVP2]` `[MANUAL]` — `docs/tasks/2.8-playtest.md`
+
+---
+
+## Kolejne etapy (zarys — szczegóły po zamknięciu MVP 2)
+
 - **MVP 3** — Polishing: rundy (liczba, czas), wybór przeciwnika, lepsze wizualizacje. **Bramka przed startem:** spike Unity → ADR „silnik docelowy” (ADR-0001).
 - **Etap 4** — Odczyt naszych ciosów (prosty, sierp, lewa/prawa), obrażenia przeciwnika. **Bramka przed startem:** spike rozpoznawania ciosów z jednej kamery.
 - **Etap 5** — Więcej ciosów, blokady strefowe.

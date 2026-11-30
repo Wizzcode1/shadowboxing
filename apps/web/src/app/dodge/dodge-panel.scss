@@ -1,0 +1,66 @@
+.dodge-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+  max-width: 1280px;
+}
+
+.message {
+  margin: 0;
+}
+
+.indicator {
+  display: grid;
+  place-items: center;
+  gap: 0.25rem;
+  width: 14rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: #eceff1;
+  color: #000;
+
+  &[data-state='DODGE_LEFT'],
+  &[data-state='DODGE_RIGHT'],
+  &[data-state='DUCK'] {
+    background: #a5d6a7;
+  }
+
+  &[data-state='TRACKING_LOST'] {
+    background: #ffcdd2;
+  }
+
+  .symbol {
+    font-size: 6rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .label {
+    font-size: 1.125rem;
+  }
+}
+
+.history {
+  flex: 1;
+  min-width: 16rem;
+}
+
+.last {
+  margin: 0 0 0.5rem;
+}
+
+.events {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font:
+    0.875rem/1.5 ui-monospace,
+    monospace;
+
+  .time {
+    display: inline-block;
+    min-width: 5.5rem;
+    opacity: 0.75;
+  }
+}

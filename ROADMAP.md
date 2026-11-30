@@ -25,7 +25,7 @@ Aplikacja do shadowboxingu: kamera PC wykrywa ruch ciała, na ekranie przeciwnik
 
 - [x] **1.1** Kalibracja pozycji neutralnej `[MVP1]` — `docs/tasks/1.1-calibration.md`
 - [x] **1.2** Ekstrakcja cech i wygładzanie (One Euro) `[MVP1]` — `docs/tasks/1.2-features.md`
-- [ ] **1.3** Detektor uników (maszyna stanów z histerezą) + podgląd zdarzeń w aplikacji `[MVP1]` — `docs/tasks/1.3-dodge-detector.md`
+- [x] **1.3** Detektor uników (maszyna stanów z histerezą) + podgląd zdarzeń w aplikacji `[MVP1]` — `docs/tasks/1.3-dodge-detector.md`
 - [ ] **1.4** Strojenie progów na nagraniach + bramka metryk w testach i CI `[MVP1]` — `docs/tasks/1.4-tuning.md`
 - [ ] **1.5** „Ludzik” 3D w Three.js + wskaźnik uniku `[MVP1]` — `docs/tasks/1.5-renderer-stick-figure.md`
 - [ ] **1.6** Ocena kadru, utrata śledzenia, komunikaty dla użytkownika `[MVP1]` — `docs/tasks/1.6-frame-quality.md`

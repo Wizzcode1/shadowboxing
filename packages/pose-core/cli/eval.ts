@@ -4,7 +4,9 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { gunzip, isGzip, parseRecording, summarizeRecording } from '@shadowboxing/pose-recording';
 import {
+  DEFAULT_DETECTOR_NAME,
   DETECTABLE_LABELS,
+  DetectorUnavailableError,
   createDetector,
   evaluate,
   isNeutralScenario,
@@ -23,7 +25,7 @@ export const CONFIG_PATH = fileURLToPath(
   new URL('../../../pose-eval.config.json', import.meta.url),
 );
 export const DEFAULT_DIR = 'testdata/pose';
-export const DEFAULT_DETECTOR = 'dodge';
+export const DEFAULT_DETECTOR = DEFAULT_DETECTOR_NAME;
 export const DEFAULT_JSON_PATH = 'pose-eval.result.json';
 
 const RECORDING_SUFFIXES = ['.pose.jsonl', '.pose.jsonl.gz'];
@@ -47,6 +49,12 @@ interface FileReport {
   frames: number;
   eventCount: number;
   result: EvaluationResult;
+}
+
+/** Recording the detector could not run on (e.g. failed calibration). */
+interface SkippedFile {
+  file: string;
+  reason: string;
 }
 
 async function findRecordingFiles(dir: string): Promise<string[]> {
@@ -244,18 +252,25 @@ export async function runEvalCli(argv: readonly string[], output: EvalOutput): P
   }
 
   const reports: FileReport[] = [];
+  const skipped: SkippedFile[] = [];
   let failed = 0;
   for (const path of files) {
     try {
       reports.push(await evaluateFile(path, dir, detectorName, config));
     } catch (error) {
-      failed += 1;
-      output.error(
-        `FAIL ${relative(dir, path)}\n  ${error instanceof Error ? error.message : String(error)}`,
-      );
+      const file = relative(dir, path);
+      const message = error instanceof Error ? error.message : String(error);
+      if (error instanceof DetectorUnavailableError) {
+        skipped.push({ file, reason: message });
+        output.log(`SKIP ${file}\n  ${message}`);
+      } else {
+        failed += 1;
+        output.error(`FAIL ${file}\n  ${message}`);
+      }
     }
   }
   if (reports.length === 0) {
+    output.error('No recording could be evaluated.');
     return 1;
   }
 
@@ -265,7 +280,9 @@ export async function runEvalCli(argv: readonly string[], output: EvalOutput): P
     neutralReports.length > 0 ? mergeEvaluations(neutralReports.map((r) => r.result)) : null;
   const checks = checkTargets(overall, neutral, config);
 
-  output.log(`Detector: ${detectorName}, recordings: ${reports.length}, dir: ${dir}\n`);
+  output.log(
+    `Detector: ${detectorName}, recordings: ${reports.length}, skipped: ${skipped.length}, dir: ${dir}\n`,
+  );
   output.log(formatFileTable(reports));
   output.log(`\n${formatLabelTable(overall)}`);
   output.log(`\n${formatLatency(overall)}`);
@@ -278,6 +295,7 @@ export async function runEvalCli(argv: readonly string[], output: EvalOutput): P
       dir,
       config,
       files: reports,
+      skipped,
       summary: { overall, neutral, targets: checks },
     };
     await writeFile(jsonPath, `${JSON.stringify(json, null, 2)}\n`, 'utf8');

@@ -1,0 +1,33 @@
+<section class="dodge-panel">
+  @if (calibration()) {
+    @let view = stateView[state()];
+    <div class="indicator" [attr.data-state]="state()">
+      <span class="symbol" aria-hidden="true">{{ view.symbol }}</span>
+      <span class="label">{{ view.label }}</span>
+    </div>
+
+    <div class="history">
+      <p class="last">
+        Ostatnie zdarzenie:
+        @if (lastEvent(); as event) {
+          <strong>{{ eventText[event.type] }}</strong>
+          ({{ event.t / 1000 | number: '1.2-2' }} s)
+        } @else {
+          brak
+        }
+      </p>
+      <ol class="events">
+        @for (event of events(); track event) {
+          <li>
+            <span class="time">{{ event.t / 1000 | number: '1.2-2' }} s</span>
+            {{ eventText[event.type] }}
+          </li>
+        }
+      </ol>
+    </div>
+  } @else {
+    <p class="message">
+      Najpierw kalibracja — przejdź do zakładki <a routerLink="/calibration">Kalibracja</a>.
+    </p>
+  }
+</section>

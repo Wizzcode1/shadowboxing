@@ -7,6 +7,10 @@ export const routes: Routes = [
     loadComponent: () => import('./calibration/calibration').then((m) => m.CalibrationScreen),
   },
   {
+    path: 'dodges',
+    loadComponent: () => import('./dodge/dodge-screen').then((m) => m.DodgeScreen),
+  },
+  {
     path: 'dev/recorder',
     loadComponent: () => import('./recorder/recorder').then((m) => m.Recorder),
   },

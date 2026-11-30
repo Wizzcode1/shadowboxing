@@ -9,6 +9,14 @@ export interface DetectorContext {
 
 export type DetectorFactory = (context: DetectorContext) => PoseDetector;
 
+/**
+ * Thrown by a factory when its detector cannot run on the given recording (e.g. the calibration
+ * failed). The message says why; callers skip the recording instead of treating it as a crash.
+ */
+export class DetectorUnavailableError extends Error {
+  override readonly name = 'DetectorUnavailableError';
+}
+
 const factories = new Map<string, DetectorFactory>();
 
 export function registerDetector(name: string, factory: DetectorFactory): void {

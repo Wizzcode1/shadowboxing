@@ -27,12 +27,21 @@ export {
 export { OneEuroFilter } from './features/one-euro';
 export { createFeatureSmoother, type FeatureSmoother } from './features/smoother';
 export {
+  DetectorUnavailableError,
   registerDetector,
   createDetector,
   listDetectors,
   type DetectorContext,
   type DetectorFactory,
 } from './detector-registry';
+export {
+  DEFAULT_DODGE_DETECTOR_CONFIG,
+  resolveDodgeDetectorConfig,
+  type DodgeDetectorConfig,
+} from './dodge/config';
+export { DodgeStateMachine, type DodgeState } from './dodge/state-machine';
+export { DodgeDetector } from './dodge/dodge-detector';
+export { DEFAULT_DETECTOR_NAME, dodgeDetectorFactory } from './dodge/default-detector';
 export {
   DEFAULT_EVAL_CONFIG,
   resolveEvalConfig,

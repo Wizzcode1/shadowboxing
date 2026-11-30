@@ -102,7 +102,21 @@ export default tseslint.config(
           ],
         },
       ],
-      'no-restricted-globals': ['error', 'process', 'Buffer', 'require', '__dirname', '__filename'],
+      'no-restricted-globals': [
+        'error',
+        'process',
+        'Buffer',
+        'require',
+        '__dirname',
+        '__filename',
+        { name: 'performance', message: 'game-core is driven by frame timestamps (spec §3).' },
+      ],
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Use the seeded Rng from createRng.' },
+        { object: 'Date', property: 'now', message: 'Use the frame timestamp t (spec §3).' },
+        { object: 'performance', property: 'now', message: 'Use the frame timestamp t (spec §3).' },
+      ],
     },
   },
   {

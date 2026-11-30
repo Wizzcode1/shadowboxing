@@ -36,10 +36,10 @@ Aplikacja do shadowboxingu: kamera PC wykrywa ruch ciała, na ekranie przeciwnik
 
 **Warunek wejścia:** `pnpm test` zielone, w tym bramka metryk z 1.4 (`docs/tuning/1.4-results.md`). Stan 2026-11-30: `pnpm eval:pose` — recall 0.31, precision 0.58 na zestawie kontrolnym → **niespełniony**; krok 2.1 zależy od 1.4.
 
-- [ ] **2.1** Pakiet `game-core` + kontrakt `sbx-fighters` v1 (Zod, JSON Schema), granice modułów `[MVP2]` — `docs/tasks/2.1-game-core-fighters-contract.md`
+- [x] **2.1** Pakiet `game-core` + kontrakt `sbx-fighters` v1 (Zod, JSON Schema), granice modułów `[MVP2]` — `docs/tasks/2.1-game-core-fighters-contract.md`
 - [x] **2.2** Kompilator zawodników `tools/fighter-compiler`: CSV → parametry, archetyp, mix ciosów → `fighters.v1.json` `[MVP2]` — `docs/tasks/2.2-fighter-compiler.md`
-- [ ] **2.3** Dane zawodników, zmienione nazwiska, biblioteka `data/fighters/fighters.v1.json` `[MVP2]` `[MANUAL]` — `docs/tasks/2.3-fighter-library-data.md`
-- [ ] **2.4** Planer ataków przeciwnika (PRNG z seedem, tempo, kombinacje, rodzaje ciosów) `[MVP2]` — `docs/tasks/2.4-attack-planner.md`
+- [x] **2.3** Dane zawodników, zmienione nazwiska, biblioteka `data/fighters/fighters.v1.json` `[MVP2]` `[MANUAL]` — `docs/tasks/2.3-fighter-library-data.md`
+- [x] **2.4** Planer ataków przeciwnika (PRNG z seedem, tempo, kombinacje, rodzaje ciosów) `[MVP2]` — `docs/tasks/2.4-attack-planner.md`
 - [ ] **2.5** Silnik walki: fazy ciosu, rozstrzyganie trafienie/unik, pauza `[MVP2]` — `docs/tasks/2.5-fight-engine.md`
 - [ ] **2.6** Scena walki w Three.js: widok zza pleców, manekin przeciwnika, animacje ciosów, efekt trafienia `[MVP2]` — `docs/tasks/2.6-renderer-fight-scene.md`
 - [ ] **2.7** Widok „Walka”: przeciwnik z biblioteki, HUD, sygnalizacja trafienia `[MVP2]` — `docs/tasks/2.7-fight-view.md`

@@ -8,6 +8,7 @@ import { CalibrationService } from '../calibration/calibration.service';
 import { CameraService } from '../camera/camera.service';
 import { PoseService } from '../pose/pose.service';
 import { DodgePanel } from './dodge-panel';
+import { DodgeTracker } from './dodge-tracker';
 
 const DIMS = { w: 1280, h: 720 };
 const FRAME_INTERVAL_MS = 33;
@@ -76,6 +77,7 @@ describe('DodgePanel', () => {
       imports: [DodgePanel],
       providers: [
         provideRouter([]),
+        DodgeTracker,
         { provide: PoseService, useValue: { frames$: frames } },
         { provide: CameraService, useValue: { stream } },
         { provide: CalibrationService, useValue: { calibration: storedCalibration } },

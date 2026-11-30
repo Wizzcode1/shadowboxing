@@ -1,0 +1,40 @@
+<h2>Trening</h2>
+<app-dodge-panel />
+
+<div class="arena">
+  <div #stage class="stage"></div>
+  @switch (sceneStatus()) {
+    @case ('loading') {
+      <p class="scene-message">Uruchamianie grafiki 3D…</p>
+    }
+    @case ('error') {
+      <p class="scene-message error" role="alert">
+        Nie udało się uruchomić grafiki 3D. Szczegóły znajdziesz w konsoli przeglądarki.
+      </p>
+    }
+  }
+  <aside class="camera" aria-label="Podgląd kamery">
+    <app-preview />
+  </aside>
+</div>
+
+<div class="renderer">
+  <label>
+    <input type="checkbox" [checked]="forceWebGL()" (change)="setForceWebGL($event)" />
+    Wymuś WebGL2
+  </label>
+  <dl>
+    <div>
+      <dt>Renderer</dt>
+      <dd>{{ backend() ?? '—' }}</dd>
+    </div>
+    <div>
+      <dt>Geometrie</dt>
+      <dd>{{ resources()?.geometries ?? '—' }}</dd>
+    </div>
+    <div>
+      <dt>Tekstury</dt>
+      <dd>{{ resources()?.textures ?? '—' }}</dd>
+    </div>
+  </dl>
+</div>

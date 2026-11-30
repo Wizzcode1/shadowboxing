@@ -77,6 +77,22 @@ describe('DodgeDetector', () => {
     expect(states[Math.floor((MOVE_END - 100) / FRAME_INTERVAL_MS)]).toBe('DUCK');
   });
 
+  it('exposes the smoothed features of the last frame', () => {
+    const detector = new DodgeDetector(calibration, SYNTHETIC_DIMS);
+    expect(detector.features).toBeNull();
+
+    const frames = framesWith({ head: { px: 760, py: 260 } });
+    const atMoveEnd = Math.floor((MOVE_END - 100) / FRAME_INTERVAL_MS);
+    frames.slice(0, atMoveEnd + 1).forEach((frame) => detector.process(frame));
+    // 120 px left and 60 px down with S0 = 200 px, after the One Euro filter has settled.
+    expect(detector.features?.t).toBe(frames[atMoveEnd]?.t);
+    expect(detector.features?.lateral).toBeCloseTo(0.6, 2);
+    expect(detector.features?.vertical).toBeCloseTo(0.3, 2);
+
+    detector.process({ t: MOVE_END + 1, lm: null, wlm: null });
+    expect(detector.features).toBeNull();
+  });
+
   it('ignores movement below the thresholds', () => {
     expect(detect({ head: { px: 700, py: 250 } })).toEqual([]);
   });

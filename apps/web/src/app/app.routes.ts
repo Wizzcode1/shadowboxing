@@ -11,6 +11,10 @@ export const routes: Routes = [
     loadComponent: () => import('./dodge/dodge-screen').then((m) => m.DodgeScreen),
   },
   {
+    path: 'training',
+    loadComponent: () => import('./training/training').then((m) => m.TrainingScreen),
+  },
+  {
     path: 'dev/recorder',
     loadComponent: () => import('./recorder/recorder').then((m) => m.Recorder),
   },

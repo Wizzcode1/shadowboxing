@@ -64,5 +64,28 @@ export default tseslint.config(
       'no-restricted-globals': ['error', 'process', 'Buffer', 'require', '__dirname', '__filename'],
     },
   },
+  {
+    // The renderer only visualizes ready data (ADR-0003): no framework, camera or detection code.
+    files: ['packages/renderer-three/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            { group: ['@angular/*'], message: 'Angular is allowed only in apps/web (ADR-0003).' },
+            {
+              group: ['@mediapipe/*'],
+              message: 'MediaPipe is allowed only in apps/web (ADR-0002).',
+            },
+            {
+              group: ['@shadowboxing/pose-core', '@shadowboxing/pose-core/*'],
+              message:
+                'renderer-three takes ready data (PoseViewState); detection stays in pose-core.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   prettier,
 );

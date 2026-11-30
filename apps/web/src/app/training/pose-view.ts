@@ -10,8 +10,18 @@ const VIEW_STATE: Record<DodgeState, PoseViewDodgeState> = {
   TRACKING_LOST: 'TRACKING_LOST',
 };
 
-/** Detector output → renderer input; without features the figure stays at its neutral place. */
-export function toPoseViewState(state: DodgeState, features: Features | null): PoseViewState {
+/**
+ * Detector output → renderer input; without features, while tracking is lost or while detection is
+ * paused by a critical frame quality warning the figure stays at its neutral place unhighlighted.
+ */
+export function toPoseViewState(
+  state: DodgeState,
+  features: Features | null,
+  paused = false,
+): PoseViewState {
+  if (paused) {
+    return { state: VIEW_STATE.TRACKING_LOST, lateral: 0, vertical: 0 };
+  }
   if (!features || state === 'TRACKING_LOST') {
     return { state: VIEW_STATE[state], lateral: 0, vertical: 0 };
   }

@@ -1,7 +1,7 @@
 <section class="dodge-panel">
   @if (calibration()) {
-    @let view = stateView[state()];
-    <div class="indicator" [attr.data-state]="state()">
+    @let view = paused() ? pausedView : stateView[state()];
+    <div class="indicator" [attr.data-state]="paused() ? 'PAUSED' : state()">
       <span class="symbol" aria-hidden="true">{{ view.symbol }}</span>
       <span class="label">{{ view.label }}</span>
     </div>

@@ -50,4 +50,12 @@ describe('toPoseViewState', () => {
       vertical: 0,
     });
   });
+
+  it('shows no dodge and centres the figure while detection is paused', () => {
+    expect(toPoseViewState('DODGE_LEFT', features(0.6, 0.4), true)).toEqual({
+      state: 'TRACKING_LOST',
+      lateral: 0,
+      vertical: 0,
+    });
+  });
 });

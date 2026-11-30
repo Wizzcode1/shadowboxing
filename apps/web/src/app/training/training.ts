@@ -19,6 +19,7 @@ import {
 } from '@shadowboxing/renderer-three';
 import { DodgePanel } from '../dodge/dodge-panel';
 import { DodgeTracker, type DodgeUpdate } from '../dodge/dodge-tracker';
+import { FrameQualityBanner } from '../quality/frame-quality-banner';
 import { Preview } from '../preview/preview';
 import { toPoseViewState } from './pose-view';
 
@@ -32,7 +33,7 @@ const sameInfo = (a: PoseSceneInfo | null, b: PoseSceneInfo | null): boolean =>
 
 /** 3D stick figure following the user, small camera preview and the dodge indicator. */
 @Component({
-  imports: [DodgePanel, Preview],
+  imports: [DodgePanel, FrameQualityBanner, Preview],
   providers: [DodgeTracker],
   selector: 'app-training',
   styleUrl: './training.scss',
@@ -139,8 +140,8 @@ export class TrainingScreen {
     }
     if (this.hasNewUpdate && this.latest) {
       this.hasNewUpdate = false;
-      const { frame, state, features } = this.latest;
-      scene.update(frame, toPoseViewState(state, features));
+      const { frame, state, features, paused } = this.latest;
+      scene.update(frame, toPoseViewState(state, features, paused));
     }
     if (now - this.lastInfoUpdate >= INFO_UPDATE_INTERVAL_MS) {
       this.lastInfoUpdate = now;

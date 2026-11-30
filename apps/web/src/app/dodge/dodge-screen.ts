@@ -1,10 +1,11 @@
 import { Component } from '@angular/core';
+import { FrameQualityBanner } from '../quality/frame-quality-banner';
 import { Preview } from '../preview/preview';
 import { DodgePanel } from './dodge-panel';
 import { DodgeTracker } from './dodge-tracker';
 
 @Component({
-  imports: [DodgePanel, Preview],
+  imports: [DodgePanel, FrameQualityBanner, Preview],
   providers: [DodgeTracker],
   selector: 'app-dodge-screen',
   styles: `
@@ -19,6 +20,7 @@ import { DodgeTracker } from './dodge-tracker';
   `,
   template: `
     <h2>Uniki</h2>
+    <app-frame-quality-banner />
     <app-dodge-panel />
     <app-preview />
   `,

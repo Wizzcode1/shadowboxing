@@ -43,6 +43,20 @@ export { DodgeStateMachine, type DodgeState } from './dodge/state-machine';
 export { DodgeDetector } from './dodge/dodge-detector';
 export { DEFAULT_DETECTOR_NAME, dodgeDetectorFactory } from './dodge/default-detector';
 export {
+  assessFrame,
+  FRAME_WARNING_CODES,
+  FRAME_WARNING_LEVEL,
+  type FrameWarning,
+  type FrameWarningCode,
+  type FrameWarningLevel,
+} from './quality/assess-frame';
+export {
+  DEFAULT_FRAME_QUALITY_CONFIG,
+  resolveFrameQualityConfig,
+  type FrameQualityConfig,
+} from './quality/config';
+export { createFrameQualityMonitor, type FrameQualityMonitor } from './quality/frame-quality-monitor';
+export {
   DEFAULT_EVAL_CONFIG,
   resolveEvalConfig,
   type EvalConfig,

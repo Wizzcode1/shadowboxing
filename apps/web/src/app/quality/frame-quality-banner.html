@@ -1,0 +1,19 @@
+@if (warnings().length > 0 || recalibrationSuggested()) {
+  <div class="banner" [attr.data-paused]="paused()" role="status">
+    @if (paused()) {
+      <p class="paused">Wykrywanie uników wstrzymane, dopóki kadr nie wróci do normy.</p>
+    }
+    <ul>
+      @for (warning of warnings(); track warning.code) {
+        <li [attr.data-level]="warning.level">{{ text[warning.code] }}</li>
+      }
+    </ul>
+    @if (recalibrationSuggested()) {
+      <p class="recalibrate">
+        Śledzenie utracone na ponad {{ recalibrationSeconds }} s.
+        <a routerLink="/calibration">Skalibruj ponownie</a>, jeśli zmieniłeś miejsce lub ustawienie
+        kamery.
+      </p>
+    }
+  </div>
+}

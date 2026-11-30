@@ -17,6 +17,9 @@ export const STATE_VIEW: Record<DodgeState, DodgeStateView> = {
   TRACKING_LOST: { symbol: '✕', label: 'Utrata śledzenia' },
 };
 
+/** Shown instead of the detector state while a critical frame quality warning is active. */
+export const PAUSED_VIEW: DodgeStateView = { symbol: '‖', label: 'Wstrzymane' };
+
 export const EVENT_TEXT: Record<PoseEventType, string> = {
   DODGE_LEFT: 'Unik w lewo',
   DODGE_RIGHT: 'Unik w prawo',

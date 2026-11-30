@@ -1,0 +1,32 @@
+.banner {
+  max-width: 1280px;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #fff3e0;
+  color: #000;
+
+  &[data-paused='true'] {
+    background: #ffcdd2;
+  }
+}
+
+p {
+  margin: 0;
+}
+
+.paused {
+  font-weight: 700;
+}
+
+ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+li[data-level='critical'] {
+  font-weight: 700;
+}
+
+.recalibrate {
+  margin-top: 0.5rem;
+}

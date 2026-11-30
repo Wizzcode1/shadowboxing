@@ -30,6 +30,10 @@
     background: #ffcdd2;
   }
 
+  &[data-state='PAUSED'] {
+    background: #ffe0b2;
+  }
+
   .symbol {
     font-size: 6rem;
     font-weight: 700;

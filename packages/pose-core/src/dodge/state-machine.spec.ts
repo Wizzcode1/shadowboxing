@@ -1,10 +1,29 @@
 import { describe, expect, it } from 'vitest';
 import type { PoseEvent } from '../detector';
 import type { Features } from '../features/features';
-import { DEFAULT_DODGE_DETECTOR_CONFIG, resolveDodgeDetectorConfig } from './config';
+import {
+  DEFAULT_DODGE_DETECTOR_CONFIG,
+  resolveDodgeDetectorConfig,
+  type DodgeDetectorConfig,
+} from './config';
 import { DodgeStateMachine } from './state-machine';
 
 type Values = Partial<Omit<Features, 't'>> | null;
+
+/**
+ * The start values of docs/mvp1-spec.md §6 without a lean requirement: these tests cover the
+ * mechanics of the machine, independent of the tuned defaults.
+ */
+const START: DodgeDetectorConfig = {
+  lateralEnter: 0.35,
+  lateralExit: 0.2,
+  leanEnter: 0,
+  leanExit: 0,
+  verticalEnter: 0.3,
+  verticalExit: 0.15,
+  minDurationMs: 60,
+  trackingLostMs: 300,
+};
 
 const NEUTRAL: Values = {};
 const LEFT: Values = { lateral: 0.4 };
@@ -23,8 +42,8 @@ function run(machine: DodgeStateMachine, steps: readonly (readonly [number, Valu
 }
 
 /** Machine already in the given dodge state (entered at t = 60). */
-function machineIn(values: Values): DodgeStateMachine {
-  const machine = new DodgeStateMachine();
+function machineIn(values: Values, config: DodgeDetectorConfig = START): DodgeStateMachine {
+  const machine = new DodgeStateMachine(config);
   run(machine, [
     [0, values],
     [30, values],
@@ -35,7 +54,7 @@ function machineIn(values: Values): DodgeStateMachine {
 
 describe('DodgeStateMachine: entering a dodge', () => {
   it('starts in NEUTRAL and stays there without movement', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(machine.state).toBe('NEUTRAL');
     expect(
       run(machine, [
@@ -53,7 +72,7 @@ describe('DodgeStateMachine: entering a dodge', () => {
     ['DODGE_RIGHT', RIGHT],
     ['DUCK', DOWN],
   ] as const)('enters %s once the threshold has been exceeded for minDurationMs', (type, pose) => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(step(machine, 0, NEUTRAL)).toEqual([]);
     expect(step(machine, 100, pose)).toEqual([]);
     expect(step(machine, 130, pose)).toEqual([]);
@@ -76,7 +95,7 @@ describe('DodgeStateMachine: entering a dodge', () => {
   });
 
   it('does not enter on an impulse shorter than minDurationMs', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, LEFT],
@@ -92,7 +111,7 @@ describe('DodgeStateMachine: entering a dodge', () => {
   });
 
   it('restarts the duration after every interruption', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, LEFT],
@@ -107,7 +126,7 @@ describe('DodgeStateMachine: entering a dodge', () => {
   });
 
   it('restarts the duration when the side changes', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, LEFT],
@@ -122,7 +141,7 @@ describe('DodgeStateMachine: entering a dodge', () => {
 
 describe('DodgeStateMachine: hysteresis', () => {
   it('does not enter while the feature jitters around the enter threshold', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     const steps = Array.from(
       { length: 60 },
       (_, i) => [i * 33, { lateral: i % 2 === 0 ? 0.36 : 0.34 }] as const,
@@ -183,7 +202,7 @@ describe('DodgeStateMachine: DUCK priority', () => {
   const BOTH: Values = { lateral: 0.5, vertical: 0.5 };
 
   it('enters DUCK when both thresholds are exceeded', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, BOTH],
@@ -197,7 +216,7 @@ describe('DodgeStateMachine: DUCK priority', () => {
   });
 
   it('waits for the duck instead of entering a side dodge that is already due', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, LEFT],
@@ -209,7 +228,7 @@ describe('DodgeStateMachine: DUCK priority', () => {
   });
 
   it('enters the side dodge when the vertical threshold is exceeded only briefly', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, BOTH],
@@ -246,7 +265,7 @@ describe('DodgeStateMachine: DUCK priority', () => {
 
 describe('DodgeStateMachine: tracking loss', () => {
   it('reports TRACKING_LOST once features have been missing for more than 300 ms', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, NEUTRAL],
@@ -265,7 +284,7 @@ describe('DodgeStateMachine: tracking loss', () => {
   });
 
   it('reports TRACKING_RESTORED and returns to NEUTRAL when features come back', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     run(machine, [
       [0, NONE],
       [301, NONE],
@@ -278,7 +297,7 @@ describe('DodgeStateMachine: tracking loss', () => {
   });
 
   it('emits no dodge events while tracking is lost and requires a full duration afterwards', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, LEFT],
@@ -321,7 +340,7 @@ describe('DodgeStateMachine: tracking loss', () => {
   });
 
   it('treats a frame without features as an interruption of the enter duration', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, LEFT],
@@ -335,7 +354,7 @@ describe('DodgeStateMachine: tracking loss', () => {
   });
 
   it('measures every gap separately', () => {
-    const machine = new DodgeStateMachine();
+    const machine = new DodgeStateMachine(START);
     expect(
       run(machine, [
         [0, NONE],
@@ -350,16 +369,96 @@ describe('DodgeStateMachine: tracking loss', () => {
   });
 });
 
+describe('DodgeStateMachine: trunk lean', () => {
+  const LEAN: DodgeDetectorConfig = { ...START, leanEnter: 5, leanExit: 3 };
+  const leaning = (values: Values) => machineIn(values, LEAN);
+
+  it('requires the head shift and the lean towards the same side', () => {
+    expect(leaning({ lateral: 0.4, lean: 5 }).state).toBe('DODGE_LEFT');
+    expect(leaning({ lateral: -0.4, lean: -5 }).state).toBe('DODGE_RIGHT');
+
+    // Stepping sideways moves the head without leaning the trunk.
+    expect(leaning({ lateral: 0.4 }).state).toBe('NEUTRAL');
+    expect(leaning({ lateral: 0.4, lean: 4.9 }).state).toBe('NEUTRAL');
+    expect(leaning({ lateral: -0.4, lean: -4.9 }).state).toBe('NEUTRAL');
+    expect(leaning({ lean: 20 }).state).toBe('NEUTRAL');
+    expect(leaning({ lateral: 0.4, lean: -20 }).state).toBe('NEUTRAL');
+    expect(leaning({ lateral: -0.4, lean: 20 }).state).toBe('NEUTRAL');
+  });
+
+  it('restarts the duration when the lean drops below the enter threshold', () => {
+    const machine = new DodgeStateMachine(LEAN);
+    expect(
+      run(machine, [
+        [0, { lateral: 0.4, lean: 6 }],
+        [30, { lateral: 0.4, lean: 6 }],
+        [45, { lateral: 0.4, lean: 4 }],
+        [60, { lateral: 0.4, lean: 6 }],
+        [90, { lateral: 0.4, lean: 6 }],
+        [120, { lateral: 0.4, lean: 6 }],
+      ]),
+    ).toEqual(['DODGE_LEFT@120']);
+  });
+
+  it('keeps the dodge down to the exit thresholds and returns when the lean drops below its own', () => {
+    const machine = leaning({ lateral: 0.4, lean: 8 });
+    expect(
+      run(machine, [
+        [90, { lateral: 0.4, lean: 4 }],
+        [120, { lateral: 0.2, lean: 3 }],
+      ]),
+    ).toEqual([]);
+    expect(machine.state).toBe('DODGE_LEFT');
+
+    // The head is still off the baseline (e.g. the user stands further left), the trunk is upright.
+    expect(step(machine, 150, { lateral: 0.4, lean: 2.9 })).toEqual([
+      { type: 'RETURN_NEUTRAL', t: 150 },
+    ]);
+    expect(step(machine, 180, { lateral: 0.4, lean: 2.9 })).toEqual([]);
+    expect(machine.state).toBe('NEUTRAL');
+  });
+
+  it('returns from the right dodge when the head or the lean comes back', () => {
+    const byHead = leaning({ lateral: -0.4, lean: -8 });
+    expect(step(byHead, 100, { lateral: -0.19, lean: -8 })).toEqual([
+      { type: 'RETURN_NEUTRAL', t: 100 },
+    ]);
+
+    const byLean = leaning({ lateral: -0.4, lean: -8 });
+    expect(step(byLean, 100, { lateral: -0.4, lean: -3 })).toEqual([]);
+    expect(step(byLean, 130, { lateral: -0.4, lean: -2.9 })).toEqual([
+      { type: 'RETURN_NEUTRAL', t: 130 },
+    ]);
+  });
+
+  it('does not require a lean for DUCK', () => {
+    expect(leaning({ vertical: 0.4 }).state).toBe('DUCK');
+  });
+});
+
 describe('DodgeDetectorConfig', () => {
-  it('uses the spec start values', () => {
+  it('uses the values tuned in step 1.4', () => {
     expect(resolveDodgeDetectorConfig()).toEqual({
-      lateralEnter: 0.35,
-      lateralExit: 0.2,
+      lateralEnter: 0.15,
+      lateralExit: 0.1,
+      leanEnter: 5,
+      leanExit: 3,
       verticalEnter: 0.3,
       verticalExit: 0.15,
-      minDurationMs: 60,
+      minDurationMs: 0,
       trackingLostMs: 300,
     });
+  });
+
+  it('by default enters without a delay and ignores a head shift without a lean', () => {
+    const machine = new DodgeStateMachine();
+    expect(step(machine, 0, { lateral: 0.5 })).toEqual([]);
+    expect(step(machine, 33, { lateral: 0.15, lean: 5 })).toEqual([{ type: 'DODGE_LEFT', t: 33 }]);
+    expect(step(machine, 66, { lateral: 0.1, lean: 3 })).toEqual([]);
+    expect(step(machine, 99, { lateral: 0.09, lean: 3 })).toEqual([
+      { type: 'RETURN_NEUTRAL', t: 99 },
+    ]);
+    expect(step(machine, 132, { vertical: 0.3 })).toEqual([{ type: 'DUCK', t: 132 }]);
   });
 
   it('merges overrides over the defaults', () => {
@@ -371,6 +470,7 @@ describe('DodgeDetectorConfig', () => {
 
   it('rejects exit thresholds above the enter thresholds', () => {
     expect(() => resolveDodgeDetectorConfig({ lateralExit: 0.4 })).toThrow(/exit thresholds/);
+    expect(() => resolveDodgeDetectorConfig({ leanExit: 6 })).toThrow(/exit thresholds/);
     expect(() => resolveDodgeDetectorConfig({ verticalEnter: 0.1 })).toThrow(/exit thresholds/);
   });
 
@@ -378,6 +478,8 @@ describe('DodgeDetectorConfig', () => {
     const machine = new DodgeStateMachine({
       lateralEnter: 1,
       lateralExit: 0.9,
+      leanEnter: 0,
+      leanExit: 0,
       minDurationMs: 0,
       trackingLostMs: 50,
     });

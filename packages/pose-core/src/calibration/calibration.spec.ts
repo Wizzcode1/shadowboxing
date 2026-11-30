@@ -168,21 +168,25 @@ describe('calibrate', () => {
 describe('calibrateFromRecording', () => {
   const header = { ...SYNTHETIC_DIMS };
 
-  it('uses the 0.5–3.0 s window and ignores movement outside of it', () => {
-    const frames = makeSyntheticFrames(4000, (t) =>
-      t < 500 || t > 3000 ? { head: { px: 400, py: 100 } } : {},
+  it('uses the 4.0–6.0 s window and ignores movement outside of it', () => {
+    const frames = makeSyntheticFrames(7000, (t) =>
+      t < 4000 || t > 6000 ? { head: { px: 400, py: 100 } } : {},
     );
     const result = calibrateFromRecording({ header, frames });
     if (!result.ok) {
       throw new Error(`expected success, got ${result.reason}`);
     }
-    expect(result.calibration.t0).toBeGreaterThanOrEqual(500);
-    expect(result.calibration.t1).toBeLessThanOrEqual(3000);
+    expect(result.calibration.t0).toBeGreaterThanOrEqual(4000);
+    expect(result.calibration.t1).toBeLessThanOrEqual(6000);
     expect(result.calibration.H0.px).toBeCloseTo(640);
   });
 
   it('fails with NOT_ENOUGH_FRAMES for recordings shorter than the window needs', () => {
     expect(calibrateFromRecording({ header, frames: makeSyntheticFrames(1500) })).toMatchObject({
+      ok: false,
+      reason: 'NOT_ENOUGH_FRAMES',
+    });
+    expect(calibrateFromRecording({ header, frames: makeSyntheticFrames(5000) })).toMatchObject({
       ok: false,
       reason: 'NOT_ENOUGH_FRAMES',
     });

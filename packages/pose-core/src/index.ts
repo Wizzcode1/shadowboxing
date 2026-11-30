@@ -48,6 +48,7 @@ export {
   type EvalConfig,
   type MatchingOptions,
   type MetricTargets,
+  type TuningSet,
 } from './eval/config';
 export {
   DETECTABLE_LABELS,

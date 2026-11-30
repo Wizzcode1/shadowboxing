@@ -6,7 +6,7 @@ import { createRecordingWriter, gzip } from '@shadowboxing/pose-recording';
 import { makeSyntheticFrames, SYNTHETIC_DIMS } from '../test/synthetic-frames';
 import { runFeaturesCli } from './features';
 
-const SHIFT_T = 4000;
+const SHIFT_T = 7000;
 
 function capture() {
   const logs: string[] = [];
@@ -18,7 +18,7 @@ function capture() {
   };
 }
 
-/** 5 s recording: still until SHIFT_T, then the head moves 100 px (0.5 S0) towards the user's left. */
+/** 8 s recording: still until SHIFT_T, then the head moves 100 px (0.5 S0) towards the user's left. */
 function syntheticRecording(): string {
   const writer = createRecordingWriter({
     format: 'sbx-pose',
@@ -33,12 +33,12 @@ function syntheticRecording(): string {
     created: '2026-11-30T10:00:00.000Z',
     scenario: 'dodges_cued',
   });
-  makeSyntheticFrames(5000, (t) => ({
+  makeSyntheticFrames(8000, (t) => ({
     head: { px: t >= SHIFT_T ? 740 : 640, py: 200 },
-    noPerson: t > 3300 && t < 3400,
+    noPerson: t > 6300 && t < 6400,
   })).forEach((frame) => writer.addFrame(frame));
-  writer.addCue({ t: 3500, label: 'DODGE_LEFT' });
-  writer.addMark({ t: 4010, label: 'DODGE_LEFT' });
+  writer.addCue({ t: 6500, label: 'DODGE_LEFT' });
+  writer.addMark({ t: 7010, label: 'DODGE_LEFT' });
   return writer.toString();
 }
 
@@ -76,15 +76,15 @@ describe('pose:features CLI', () => {
     const csv = await readFile(outPath, 'utf8');
     expect(csv.split('\n')[0]).toBe('t,lateral,vertical,lean,shoulderLateral,cue,mark');
     const rows = parseCsv(csv);
-    expect(rows).toHaveLength(151);
+    expect(rows).toHaveLength(241);
 
-    expect(rows.find((r) => r['cue'] !== '')).toMatchObject({ t: '3500', cue: 'DODGE_LEFT' });
-    expect(rows.find((r) => r['mark'] !== '')).toMatchObject({ t: '4000', mark: 'DODGE_LEFT' });
+    expect(rows.find((r) => r['cue'] !== '')).toMatchObject({ t: '6500', cue: 'DODGE_LEFT' });
+    expect(rows.find((r) => r['mark'] !== '')).toMatchObject({ t: '7000', mark: 'DODGE_LEFT' });
     expect(rows.filter((r) => r['cue'] !== '' || r['mark'] !== '')).toHaveLength(2);
 
     const gap = rows.filter((r) => r['lateral'] === '');
     expect(gap.length).toBeGreaterThan(0);
-    expect(gap.every((r) => Number(r['t']) > 3300 && Number(r['t']) < 3400)).toBe(true);
+    expect(gap.every((r) => Number(r['t']) > 6300 && Number(r['t']) < 6400)).toBe(true);
 
     const atShift = rows.find((r) => r['t'] === String(SHIFT_T))!;
     expect(Number(atShift['lateral'])).toBeGreaterThan(0);
@@ -126,7 +126,7 @@ describe('pose:features CLI', () => {
       stance: 'orthodox',
       created: '2026-11-30T10:00:00.000Z',
     });
-    makeSyntheticFrames(4000, () => ({ noPerson: true })).forEach((f) => writer.addFrame(f));
+    makeSyntheticFrames(7000, () => ({ noPerson: true })).forEach((f) => writer.addFrame(f));
     await writeFile(path, writer.toString(), 'utf8');
 
     const { errors, output } = capture();

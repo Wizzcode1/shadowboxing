@@ -8,5 +8,9 @@
     "recall": 0.9,
     "precision": 0.9,
     "maxNeutralFalseAlarmsPerMinute": 1
+  },
+  "tuningSet": {
+    "dodges_cued": 1,
+    "neutral_idle": 1
   }
 }

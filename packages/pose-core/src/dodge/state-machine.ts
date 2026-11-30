@@ -7,6 +7,17 @@ export type DodgeState = 'NEUTRAL' | 'DODGE_LEFT' | 'DODGE_RIGHT' | 'DUCK' | 'TR
 type SideDodge = 'DODGE_LEFT' | 'DODGE_RIGHT';
 type Dodge = SideDodge | 'DUCK';
 
+/** Side towards which both the head shift and the trunk lean reach the given thresholds. */
+function sideDodge(features: Features, lateral: number, lean: number): SideDodge | null {
+  if (features.lateral >= lateral && features.lean >= lean) {
+    return 'DODGE_LEFT';
+  }
+  if (features.lateral <= -lateral && features.lean <= -lean) {
+    return 'DODGE_RIGHT';
+  }
+  return null;
+}
+
 /**
  * Dodge state machine (docs/mvp1-spec.md §6), driven by per-frame features and frame timestamps.
  * A dodge state is entered only from `NEUTRAL` and left only to `NEUTRAL` or `TRACKING_LOST`.
@@ -18,7 +29,7 @@ export class DodgeStateMachine {
   private missingSince: number | null = null;
   /** Timestamp since which `vertical` has been at or above its enter threshold. */
   private duckSince: number | null = null;
-  /** Side whose enter threshold `lateral` has been exceeding, and since when. */
+  /** Side whose enter thresholds `lateral` and `lean` have been exceeding, and since when. */
   private sideRun: { type: SideDodge; since: number } | null = null;
 
   constructor(overrides?: Partial<DodgeDetectorConfig>) {
@@ -68,29 +79,19 @@ export class DodgeStateMachine {
   }
 
   private hasReturned(dodge: Dodge, features: Features): boolean {
-    const { lateralExit, verticalExit } = this.config;
-    switch (dodge) {
-      case 'DODGE_LEFT':
-        return features.lateral < lateralExit;
-      case 'DODGE_RIGHT':
-        return -features.lateral < lateralExit;
-      case 'DUCK':
-        return features.vertical < verticalExit;
-    }
+    const { lateralExit, leanExit, verticalExit } = this.config;
+    return dodge === 'DUCK'
+      ? features.vertical < verticalExit
+      : sideDodge(features, lateralExit, leanExit) !== dodge;
   }
 
   /** Advances the enter timers and returns the dodge whose condition is met in this frame. */
   private enteredDodge(features: Features, t: number): Dodge | null {
-    const { lateralEnter, verticalEnter, minDurationMs } = this.config;
+    const { lateralEnter, leanEnter, verticalEnter, minDurationMs } = this.config;
 
     this.duckSince = features.vertical >= verticalEnter ? (this.duckSince ?? t) : null;
 
-    const side: SideDodge | null =
-      features.lateral >= lateralEnter
-        ? 'DODGE_LEFT'
-        : features.lateral <= -lateralEnter
-          ? 'DODGE_RIGHT'
-          : null;
+    const side = sideDodge(features, lateralEnter, leanEnter);
     if (side !== this.sideRun?.type) {
       this.sideRun = side ? { type: side, since: t } : null;
     }

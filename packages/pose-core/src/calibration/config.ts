@@ -12,9 +12,12 @@ export interface CalibrationConfig {
   tooCloseRatio: number;
   /** `S0 / w` below this value yields `TOO_FAR`. */
   tooFarRatio: number;
-  /** `calibrateFromRecording` skips frames before this time (the user is still getting ready). */
+  /**
+   * `calibrateFromRecording` skips frames before this time: the recorder's 3 s countdown and the
+   * first second of its hold-still segment, in which the user is still getting into position.
+   */
   recordingWindowStartMs: number;
-  /** `calibrateFromRecording` ignores frames after this time. */
+  /** `calibrateFromRecording` ignores frames after this time (end of the hold-still segment). */
   recordingWindowEndMs: number;
 }
 
@@ -25,8 +28,8 @@ export const DEFAULT_CALIBRATION_CONFIG: CalibrationConfig = {
   maxHeadStdRatio: 0.05,
   tooCloseRatio: 0.35,
   tooFarRatio: 0.1,
-  recordingWindowStartMs: 500,
-  recordingWindowEndMs: 3000,
+  recordingWindowStartMs: 4000,
+  recordingWindowEndMs: 6000,
 };
 
 export function resolveCalibrationConfig(

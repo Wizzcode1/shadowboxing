@@ -21,6 +21,16 @@ describe('resolveEvalConfig', () => {
     expect(DEFAULT_EVAL_CONFIG.matching.markToleranceMs).toBe(250);
   });
 
+  it('uses the first dodges_cued and neutral_idle recordings for tuning by default', () => {
+    expect(resolveEvalConfig().tuningSet).toEqual({ dodges_cued: 1, neutral_idle: 1 });
+  });
+
+  it('replaces the tuning set as a whole', () => {
+    expect(resolveEvalConfig({ tuningSet: { low_light: 2 } }).tuningSet).toEqual({ low_light: 2 });
+    expect(resolveEvalConfig({ tuningSet: {} }).tuningSet).toEqual({});
+    expect(DEFAULT_EVAL_CONFIG.tuningSet).toEqual({ dodges_cued: 1, neutral_idle: 1 });
+  });
+
   it.each([
     ['non-object root', []],
     ['unknown root key', { foo: 1 }],
@@ -31,6 +41,10 @@ describe('resolveEvalConfig', () => {
     ['ratio above 1', { targets: { recall: 1.5 } }],
     ['negative false-alarm limit', { targets: { maxNeutralFalseAlarmsPerMinute: -1 } }],
     ['non-object section', { targets: 5 }],
+    ['non-object tuning set', { tuningSet: ['dodges_cued'] }],
+    ['fractional tuning count', { tuningSet: { dodges_cued: 1.5 } }],
+    ['negative tuning count', { tuningSet: { dodges_cued: -1 } }],
+    ['non-numeric tuning count', { tuningSet: { dodges_cued: true } }],
   ])('rejects %s', (_name, raw) => {
     expect(() => resolveEvalConfig(raw)).toThrow(/Eval config/);
   });

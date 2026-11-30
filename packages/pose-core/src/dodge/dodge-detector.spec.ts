@@ -7,6 +7,7 @@ import {
 } from '../../test/synthetic-frames';
 import { calibrate } from '../calibration/calibration';
 import { runDetector, type PoseEvent } from '../detector';
+import type { DodgeDetectorConfig } from './config';
 import { DodgeDetector } from './dodge-detector';
 
 type Pose = Omit<SyntheticPoseOptions, 't'>;
@@ -26,8 +27,20 @@ const { calibration } = calibrationResult;
 const framesWith = (pose: Pose): PoseFrame[] =>
   makeSyntheticFrames(3000, (t) => (t >= MOVE_START && t < MOVE_END ? pose : {}));
 
-const detect = (pose: Pose): PoseEvent[] =>
-  runDetector(new DodgeDetector(calibration, SYNTHETIC_DIMS), framesWith(pose));
+/**
+ * The start values of docs/mvp1-spec.md §6 without a lean requirement: these tests cover the
+ * pipeline (features, smoothing, state machine), independent of the tuned defaults.
+ */
+const START: Partial<DodgeDetectorConfig> = {
+  lateralEnter: 0.35,
+  lateralExit: 0.2,
+  leanEnter: 0,
+  leanExit: 0,
+  minDurationMs: 60,
+};
+
+const detect = (pose: Pose, config: Partial<DodgeDetectorConfig> = START): PoseEvent[] =>
+  runDetector(new DodgeDetector(calibration, SYNTHETIC_DIMS, config), framesWith(pose));
 
 describe('DodgeDetector', () => {
   // The raw camera image is not mirrored: the user's left is towards increasing x.
@@ -37,7 +50,7 @@ describe('DodgeDetector', () => {
     ['DUCK', { head: { px: 640, py: 320 } }],
   ] as const)('detects %s and the return to neutral', (type, pose) => {
     const frames = framesWith(pose);
-    const events = runDetector(new DodgeDetector(calibration, SYNTHETIC_DIMS), frames);
+    const events = runDetector(new DodgeDetector(calibration, SYNTHETIC_DIMS, START), frames);
 
     expect(events.map((e) => e.type)).toEqual([type, 'RETURN_NEUTRAL']);
     const [dodge, back] = events as [PoseEvent, PoseEvent];
@@ -87,11 +100,34 @@ describe('DodgeDetector', () => {
 
   it('accepts threshold overrides', () => {
     const detector = new DodgeDetector(calibration, SYNTHETIC_DIMS, {
+      ...START,
       lateralEnter: 0.2,
       lateralExit: 0.1,
     });
     const events = runDetector(detector, framesWith({ head: { px: 700, py: 200 } }));
     expect(events.map((e) => e.type)).toEqual(['DODGE_LEFT', 'RETURN_NEUTRAL']);
+  });
+
+  it('by default requires the trunk to lean with the head for a side dodge', () => {
+    // Stepping sideways: the head moves 0.6 S0, the trunk stays upright.
+    expect(detect({ head: { px: 760, py: 200 } }, {})).toEqual([]);
+    expect(detect({ head: { px: 760, py: 200 }, leanDeg: -10 }, {})).toEqual([]);
+
+    const types = (pose: Pose) => detect(pose, {}).map((e) => e.type);
+    expect(types({ head: { px: 760, py: 200 }, leanDeg: 10 })).toEqual([
+      'DODGE_LEFT',
+      'RETURN_NEUTRAL',
+    ]);
+    expect(types({ head: { px: 520, py: 200 }, leanDeg: -10 })).toEqual([
+      'DODGE_RIGHT',
+      'RETURN_NEUTRAL',
+    ]);
+    // A small slip: 0.2 S0 and 6° are enough with the tuned thresholds.
+    expect(types({ head: { px: 680, py: 200 }, leanDeg: 6 })).toEqual([
+      'DODGE_LEFT',
+      'RETURN_NEUTRAL',
+    ]);
+    expect(types({ head: { px: 640, py: 320 } })).toEqual(['DUCK', 'RETURN_NEUTRAL']);
   });
 
   it('processes a frame in well under 5 ms', () => {

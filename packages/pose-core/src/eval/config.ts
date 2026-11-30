@@ -7,7 +7,7 @@ export interface MatchingOptions {
   markToleranceMs: number;
 }
 
-/** Target metric values; reported only, enforcement is up to the caller. */
+/** Target metric values, checked on the control set (false alarms: on `neutral_*` scenarios). */
 export interface MetricTargets {
   recall: number;
   precision: number;
@@ -15,14 +15,22 @@ export interface MetricTargets {
   maxNeutralFalseAlarmsPerMinute: number;
 }
 
+/**
+ * Scenario → number of its first recordings (in file name order) that form the tuning set. Every
+ * other recording belongs to the control set.
+ */
+export type TuningSet = Record<string, number>;
+
 export interface EvalConfig {
   matching: MatchingOptions;
   targets: MetricTargets;
+  tuningSet: TuningSet;
 }
 
 export const DEFAULT_EVAL_CONFIG: EvalConfig = {
   matching: { cueWindowStartMs: 100, cueWindowEndMs: 1500, markToleranceMs: 250 },
   targets: { recall: 0.9, precision: 0.9, maxNeutralFalseAlarmsPerMinute: 1 },
+  tuningSet: { dodges_cued: 1, neutral_idle: 1 },
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -54,13 +62,29 @@ function mergeSection<T extends object>(
   return result;
 }
 
+/** A given tuning set replaces the default one as a whole. */
+function resolveTuningSet(raw: unknown): TuningSet {
+  if (raw === undefined) {
+    return { ...DEFAULT_EVAL_CONFIG.tuningSet };
+  }
+  if (!isRecord(raw)) {
+    throw new Error('Eval config: "tuningSet" must be an object');
+  }
+  for (const [scenario, count] of Object.entries(raw)) {
+    if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
+      throw new Error(`Eval config: invalid value for "tuningSet.${scenario}"`);
+    }
+  }
+  return { ...(raw as TuningSet) };
+}
+
 /** Merges a parsed JSON config over the defaults and validates it. */
 export function resolveEvalConfig(raw: unknown = {}): EvalConfig {
   if (!isRecord(raw)) {
     throw new Error('Eval config: root must be an object');
   }
   for (const key of Object.keys(raw)) {
-    if (key !== 'matching' && key !== 'targets') {
+    if (key !== 'matching' && key !== 'targets' && key !== 'tuningSet') {
       throw new Error(`Eval config: unknown key "${key}"`);
     }
   }
@@ -83,5 +107,5 @@ export function resolveEvalConfig(raw: unknown = {}): EvalConfig {
       key === 'maxNeutralFalseAlarmsPerMinute' ? value >= 0 : value >= 0 && value <= 1,
   );
 
-  return { matching, targets };
+  return { matching, targets, tuningSet: resolveTuningSet(raw['tuningSet']) };
 }

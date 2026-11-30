@@ -15,9 +15,9 @@ describe('default detector', () => {
   });
 
   it('calibrates from the initial stand-still and detects dodges in the rest', () => {
-    const frames = makeSyntheticFrames(6000, (t) => ({
-      head: { px: t >= 4000 && t < 5000 ? 760 : 640, py: 200 },
-    }));
+    const frames = makeSyntheticFrames(9000, (t) =>
+      t >= 7000 && t < 8000 ? { head: { px: 760, py: 200 }, leanDeg: 10 } : {},
+    );
     const detector = createDetector('default', { header, frames });
 
     expect(detector).toBeInstanceOf(DodgeDetector);
@@ -27,12 +27,22 @@ describe('default detector', () => {
     ]);
   });
 
+  it('ignores the frames up to the end of the calibration window', () => {
+    // Recorder countdown: the user is still close to the camera, off the later neutral stance.
+    const frames = makeSyntheticFrames(9000, (t) =>
+      t < 3000 ? { head: { px: 400, py: 420 }, leanDeg: -15 } : {},
+    );
+    const detector = createDetector('default', { header, frames });
+
+    expect(runDetector(detector, frames)).toEqual([]);
+  });
+
   it.each([
-    ['LOW_VISIBILITY', makeSyntheticFrames(4000, () => ({ noPerson: true }))],
+    ['LOW_VISIBILITY', makeSyntheticFrames(7000, () => ({ noPerson: true }))],
     ['NOT_ENOUGH_FRAMES', makeSyntheticFrames(1000)],
     [
       'TOO_MUCH_MOVEMENT',
-      makeSyntheticFrames(4000, (_t, i) => ({ head: { px: i % 2 === 0 ? 600 : 680, py: 200 } })),
+      makeSyntheticFrames(7000, (_t, i) => ({ head: { px: i % 2 === 0 ? 600 : 680, py: 200 } })),
     ],
   ] as const)('fails with a descriptive error when calibration fails: %s', (reason, frames) => {
     const create = () => createDetector('default', { header, frames });

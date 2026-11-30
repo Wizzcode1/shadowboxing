@@ -13,6 +13,9 @@ apps/web/public/models/
 # Output of `pnpm eval:pose --json`
 pose-eval.result.json
 
+# Scratch output, e.g. `pnpm pose:features ... --out tmp/features.csv`
+tmp/
+
 # Logs
 *.log
 npm-debug.log*

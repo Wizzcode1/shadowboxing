@@ -16,6 +16,16 @@ export {
   resolveCalibrationConfig,
   type CalibrationConfig,
 } from './calibration/config';
+export { extractFeatures, FEATURE_KEYS, type FeatureKey, type Features } from './features/features';
+export {
+  DEFAULT_FEATURE_CONFIG,
+  resolveFeatureConfig,
+  type FeatureConfig,
+  type FeatureConfigOverrides,
+  type OneEuroParams,
+} from './features/config';
+export { OneEuroFilter } from './features/one-euro';
+export { createFeatureSmoother, type FeatureSmoother } from './features/smoother';
 export {
   registerDetector,
   createDetector,

@@ -17,6 +17,7 @@
     "contracts:generate": "tsx packages/pose-recording/cli/generate-contracts.ts",
     "pose:validate": "tsx packages/pose-recording/cli/pose-validate.ts",
     "eval:pose": "tsx packages/pose-core/cli/eval-pose.ts",
+    "pose:features": "tsx packages/pose-core/cli/pose-features.ts",
     "models:fetch": "pnpm --filter web models:fetch"
   },
   "devDependencies": {

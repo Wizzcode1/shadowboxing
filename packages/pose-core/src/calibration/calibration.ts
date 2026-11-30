@@ -1,16 +1,8 @@
-import {
-  LM_STRIDE,
-  POSE_LANDMARK,
-  WLM_STRIDE,
-  type PoseFrame,
-  type RecordingHeader,
-} from '@shadowboxing/pose-recording';
+import type { PoseFrame, RecordingHeader } from '@shadowboxing/pose-recording';
+import { readUpperBody, worldLean, type ImageDimensions, type PixelPoint } from '../geometry';
 import { resolveCalibrationConfig, type CalibrationConfig } from './config';
 
-export interface PixelPoint {
-  px: number;
-  py: number;
-}
+export type { ImageDimensions, PixelPoint } from '../geometry';
 
 /** Neutral stance baseline (docs/mvp1-spec.md §4); points are in image pixels. */
 export interface Calibration {
@@ -47,11 +39,6 @@ export type CalibrationResult =
     }
   | { ok: false; reason: CalibrationFailureReason; warnings: CalibrationWarning[] };
 
-export interface ImageDimensions {
-  w: number;
-  h: number;
-}
-
 interface Sample {
   head: PixelPoint;
   mid: PixelPoint;
@@ -81,65 +68,16 @@ function sampleFrame(
   dims: ImageDimensions,
   minVisibility: number,
 ): Sample | null {
-  const lm = frame.lm;
-  if (!lm) {
+  const body = readUpperBody(frame, dims, minVisibility);
+  if (!body) {
     return null;
   }
-  const visibility = (index: number) => lm[index * LM_STRIDE + 3] ?? 0;
-  const point = (index: number): PixelPoint => ({
-    px: (lm[index * LM_STRIDE] ?? 0) * dims.w,
-    py: (lm[index * LM_STRIDE + 1] ?? 0) * dims.h,
-  });
-
-  const { NOSE, LEFT_EAR, RIGHT_EAR, LEFT_SHOULDER, RIGHT_SHOULDER, LEFT_HIP, RIGHT_HIP } =
-    POSE_LANDMARK;
-  if ([NOSE, LEFT_SHOULDER, RIGHT_SHOULDER].some((index) => visibility(index) < minVisibility)) {
-    return null;
-  }
-
-  const nose = point(NOSE);
-  const leftShoulder = point(LEFT_SHOULDER);
-  const rightShoulder = point(RIGHT_SHOULDER);
-  const earsVisible =
-    visibility(LEFT_EAR) >= minVisibility && visibility(RIGHT_EAR) >= minVisibility;
-  let head = nose;
-  if (earsVisible) {
-    const leftEar = point(LEFT_EAR);
-    const rightEar = point(RIGHT_EAR);
-    head = {
-      px: (nose.px + (leftEar.px + rightEar.px) / 2) / 2,
-      py: (nose.py + (leftEar.py + rightEar.py) / 2) / 2,
-    };
-  }
-
   return {
-    head,
-    mid: {
-      px: (leftShoulder.px + rightShoulder.px) / 2,
-      py: (leftShoulder.py + rightShoulder.py) / 2,
-    },
-    shoulderWidth: Math.hypot(
-      leftShoulder.px - rightShoulder.px,
-      leftShoulder.py - rightShoulder.py,
-    ),
-    lean: worldLean(frame.wlm, [LEFT_SHOULDER, RIGHT_SHOULDER], [LEFT_HIP, RIGHT_HIP]),
+    head: body.head,
+    mid: body.shoulderMid,
+    shoulderWidth: body.shoulderWidth,
+    lean: worldLean(frame.wlm),
   };
-}
-
-/** Angle between the hip-to-shoulder vector and the vertical in the frontal plane (world y points down). */
-function worldLean(
-  wlm: PoseFrame['wlm'],
-  shoulders: readonly number[],
-  hips: readonly number[],
-): number | null {
-  if (!wlm) {
-    return null;
-  }
-  const center = (indices: readonly number[], axis: number) =>
-    mean(indices.map((index) => wlm[index * WLM_STRIDE + axis] as number));
-  const dx = center(shoulders, 0) - center(hips, 0);
-  const dy = center(shoulders, 1) - center(hips, 1);
-  return (Math.atan2(dx, -dy) * 180) / Math.PI;
 }
 
 function distanceWarnings(

@@ -1,6 +1,22 @@
 export type { PoseEventType } from './pose-event-type';
 export { runDetector, type PoseDetector, type PoseEvent } from './detector';
 export {
+  calibrate,
+  calibrateFromRecording,
+  type Calibration,
+  type CalibrationFailureReason,
+  type CalibrationQuality,
+  type CalibrationResult,
+  type CalibrationWarning,
+  type ImageDimensions,
+  type PixelPoint,
+} from './calibration/calibration';
+export {
+  DEFAULT_CALIBRATION_CONFIG,
+  resolveCalibrationConfig,
+  type CalibrationConfig,
+} from './calibration/config';
+export {
   registerDetector,
   createDetector,
   listDetectors,

@@ -233,6 +233,9 @@ importers:
       '@mediapipe/tasks-vision':
         specifier: 0.10.35
         version: 0.10.35
+      '@shadowboxing/pose-core':
+        specifier: workspace:*
+        version: link:../../packages/pose-core
       '@shadowboxing/pose-recording':
         specifier: workspace:*
         version: link:../../packages/pose-recording

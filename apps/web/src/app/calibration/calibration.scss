@@ -1,0 +1,79 @@
+.calibration {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 1280px;
+
+  h2,
+  p {
+    margin: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.hint {
+  opacity: 0.7;
+}
+
+.message {
+  &.ok {
+    color: #1b5e20;
+  }
+
+  &.error {
+    color: #b00020;
+  }
+
+  &.warning {
+    color: #8a5300;
+  }
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-height: 6rem;
+  background: #ffd54f;
+  color: #000;
+  font-size: 1.5rem;
+
+  &.collecting {
+    background: #a5d6a7;
+  }
+
+  .count {
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+}
+
+.values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  margin: 0;
+  font:
+    0.875rem/1.4 ui-monospace,
+    monospace;
+
+  div {
+    display: flex;
+    gap: 0.35rem;
+  }
+
+  dt {
+    opacity: 0.75;
+  }
+
+  dd {
+    margin: 0;
+  }
+}

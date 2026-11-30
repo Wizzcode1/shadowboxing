@@ -1,0 +1,65 @@
+@let current = state();
+<section class="calibration">
+  <h2>Kalibracja</h2>
+  <p class="instruction">
+    Stań przodem do kamery w pozycji bokserskiej (w kadrze od głowy do bioder, barki w pełni
+    widoczne), ok. 2–3 m od kamery. Po kliknięciu „Start” masz 3 sekundy na przyjęcie gardy, a
+    następnie przez 2 sekundy stój zupełnie nieruchomo.
+  </p>
+
+  <app-preview />
+
+  <div class="actions">
+    <button type="button" [disabled]="!canStart()" (click)="start()">
+      {{ current?.phase === 'done' || store.calibration() ? 'Powtórz' : 'Start' }}
+    </button>
+    @if (camera.state() !== 'active' || pose.status() !== 'ready') {
+      <span class="hint">Włącz kamerę i poczekaj na załadowanie modelu.</span>
+    }
+  </div>
+
+  @switch (current?.phase) {
+    @case ('countdown') {
+      <div class="banner" role="status">
+        <span class="count">{{ seconds(current?.remainingMs) }}</span>
+        <span>Przyjmij gardę…</span>
+      </div>
+    }
+    @case ('collecting') {
+      <div class="banner collecting" role="status">
+        <span class="count">●</span>
+        <span>Stój nieruchomo…</span>
+      </div>
+    }
+  }
+
+  @if (result(); as r) {
+    @if (r.ok) {
+      <p class="message ok" role="status">Kalibracja zakończona powodzeniem.</p>
+    } @else {
+      <p class="message error" role="alert">{{ failureText[r.reason] }}</p>
+    }
+    @for (warning of r.warnings; track warning) {
+      <p class="message warning" role="status">{{ warningText[warning] }}</p>
+    }
+  }
+
+  @if (store.calibration(); as saved) {
+    <dl class="values">
+      <div>
+        <dt>Szerokość barków</dt>
+        <dd>{{ saved.S0 | number: '1.0-0' }} px</dd>
+      </div>
+      <div>
+        <dt>Głowa</dt>
+        <dd>{{ saved.H0.px | number: '1.0-0' }}, {{ saved.H0.py | number: '1.0-0' }} px</dd>
+      </div>
+      <div>
+        <dt>Pochylenie</dt>
+        <dd>{{ saved.lean0 | number: '1.1-1' }}°</dd>
+      </div>
+    </dl>
+  } @else {
+    <p class="hint">Brak zapisanej kalibracji.</p>
+  }
+</section>

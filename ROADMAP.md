@@ -19,7 +19,7 @@ Aplikacja do shadowboxingu: kamera PC wykrywa ruch ciała, na ekranie przeciwnik
 - [x] **0.4** Kamera + MediaPipe Pose Landmarker + nakładka szkieletu + licznik FPS `[MVP1]` — `docs/tasks/0.4-camera-mediapipe.md`
 - [x] **0.5** Rejestrator nagrań (tryb podpowiedzi i tryb hotkey) `[MVP1]` — `docs/tasks/0.5-recorder.md`
 - [x] **0.6** Odtwarzanie nagrań i metryki detekcji (precision, recall, opóźnienie) `[MVP1]` — `docs/tasks/0.6-replay-eval.md`
-- [ ] **0.7** Nagranie zestawu testowego `[MVP1]` `[MANUAL]` — `docs/tasks/0.7-record-fixtures.md`
+- [x] **0.7** Nagranie zestawu testowego `[MVP1]` `[MANUAL]` — `docs/tasks/0.7-record-fixtures.md`
 
 ## MVP 1 — Wykrywanie uników (lewo, prawo, duck)
 

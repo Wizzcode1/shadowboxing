@@ -1,0 +1,141 @@
+{
+  "format": "sbx-fighters",
+  "v": 1,
+  "fighters": [
+    {
+      "id": "alex-wolkan",
+      "name": "Alex Wolkan",
+      "stance": "orthodox",
+      "archetype": "volume",
+      "params": {
+        "tempo": 1,
+        "accuracy": 0.875,
+        "power": 0.5,
+        "defense": 0.25,
+        "aggression": 0.5
+      },
+      "targets": {
+        "head": 0.7,
+        "body": 0.18,
+        "legs": 0.12
+      },
+      "punchMix": {
+        "JAB": 0.375,
+        "CROSS": 0.2,
+        "LEAD_HOOK": 0.171,
+        "REAR_HOOK": 0.138,
+        "LEAD_UPPERCUT": 0.035,
+        "REAR_UPPERCUT": 0.04,
+        "OVERHAND": 0.04
+      }
+    },
+    {
+      "id": "connie-mcgregir",
+      "name": "Connie McGregir",
+      "stance": "southpaw",
+      "archetype": "power",
+      "params": {
+        "tempo": 0.75,
+        "accuracy": 0.5,
+        "power": 1,
+        "defense": 0,
+        "aggression": 0
+      },
+      "targets": {
+        "head": 0.7,
+        "body": 0.18,
+        "legs": 0.12
+      },
+      "punchMix": {
+        "JAB": 0.263,
+        "CROSS": 0.19,
+        "LEAD_HOOK": 0.177,
+        "REAR_HOOK": 0.204,
+        "LEAD_UPPERCUT": 0.039,
+        "REAR_UPPERCUT": 0.055,
+        "OVERHAND": 0.073
+      }
+    },
+    {
+      "id": "gorge-sasvidal",
+      "name": "Gorge Sasvidal",
+      "stance": "orthodox",
+      "archetype": "power",
+      "params": {
+        "tempo": 0,
+        "accuracy": 0,
+        "power": 0.75,
+        "defense": 0.625,
+        "aggression": 0.25
+      },
+      "targets": {
+        "head": 0.7,
+        "body": 0.18,
+        "legs": 0.12
+      },
+      "punchMix": {
+        "JAB": 0.188,
+        "CROSS": 0.209,
+        "LEAD_HOOK": 0.194,
+        "REAR_HOOK": 0.225,
+        "LEAD_UPPERCUT": 0.043,
+        "REAR_UPPERCUT": 0.061,
+        "OVERHAND": 0.081
+      }
+    },
+    {
+      "id": "jim-jones",
+      "name": "Jim Jones",
+      "stance": "orthodox",
+      "archetype": "pressure",
+      "params": {
+        "tempo": 0.5,
+        "accuracy": 0.875,
+        "power": 0.25,
+        "defense": 0.625,
+        "aggression": 0.75
+      },
+      "targets": {
+        "head": 0.7,
+        "body": 0.18,
+        "legs": 0.12
+      },
+      "punchMix": {
+        "JAB": 0.337,
+        "CROSS": 0.168,
+        "LEAD_HOOK": 0.188,
+        "REAR_HOOK": 0.167,
+        "LEAD_UPPERCUT": 0.045,
+        "REAR_UPPERCUT": 0.053,
+        "OVERHAND": 0.041
+      }
+    },
+    {
+      "id": "khabibob-durmagomedov",
+      "name": "Khabibob Durmagomedov",
+      "stance": "orthodox",
+      "archetype": "pressure",
+      "params": {
+        "tempo": 0.25,
+        "accuracy": 0.25,
+        "power": 0,
+        "defense": 1,
+        "aggression": 1
+      },
+      "targets": {
+        "head": 0.7,
+        "body": 0.18,
+        "legs": 0.12
+      },
+      "punchMix": {
+        "JAB": 0.337,
+        "CROSS": 0.168,
+        "LEAD_HOOK": 0.188,
+        "REAR_HOOK": 0.167,
+        "LEAD_UPPERCUT": 0.045,
+        "REAR_UPPERCUT": 0.053,
+        "OVERHAND": 0.041
+      }
+    }
+  ]
+}

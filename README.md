@@ -13,19 +13,21 @@ Plan: [`ROADMAP.md`](ROADMAP.md), kontekst dla agentów: [`AGENTS.md`](AGENTS.md
 
 ## Komendy (z roota)
 
-| Komenda             | Opis                                                                                   |
-| ------------------- | -------------------------------------------------------------------------------------- |
-| `pnpm install`      | instalacja zależności                                                                  |
-| `pnpm models:fetch` | pobranie modeli MediaPipe do `apps/web/public/models/` (wymagane raz przed `pnpm dev`) |
-| `pnpm dev`          | serwer deweloperski aplikacji (`apps/web`)                                             |
-| `pnpm lint`         | ESLint dla całego workspace                                                            |
-| `pnpm test`         | wszystkie testy                                                                        |
-| `pnpm build`        | build wszystkich pakietów i aplikacji                                                  |
+| Komenda                 | Opis                                                                                                            |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `pnpm install`          | instalacja zależności                                                                                           |
+| `pnpm models:fetch`     | pobranie modeli MediaPipe do `apps/web/public/models/` (wymagane raz przed `pnpm dev`)                          |
+| `pnpm dev`              | serwer deweloperski aplikacji (`apps/web`)                                                                      |
+| `pnpm lint`             | ESLint dla całego workspace                                                                                     |
+| `pnpm test`             | wszystkie testy                                                                                                 |
+| `pnpm build`            | build wszystkich pakietów i aplikacji                                                                           |
+| `pnpm fighters:compile` | kompilacja `data/raw/fighters.csv` do `data/fighters/fighters.v1.json` (opcje: `--input`, `--aliases`, `--out`) |
 
 ## Struktura
 
 - `apps/web` — Angular (zoneless, standalone, Signals)
 - `packages/pose-core` — czysty TS (bez DOM i frameworków), logika detekcji
 - `packages/game-core` — czysty TS (bez DOM i frameworków, importuje tylko `zod`): kontrakt biblioteki zawodników `sbx-fighters` v1, logika walki
+- `tools/fighter-compiler` — narzędzie Node (`tsx`): statystyki zawodników (CSV, poza gitem) → `fighters.v1.json`
 
 Granice importów egzekwuje ESLint (`no-restricted-imports`), zob. ADR-0003.

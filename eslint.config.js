@@ -106,6 +106,29 @@ export default tseslint.config(
     },
   },
   {
+    // Node tools may use Node APIs and game-core / pose-recording, nothing UI- or detection-related.
+    files: ['tools/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...FORBIDDEN_FRAMEWORK_IMPORTS,
+            {
+              group: [
+                '@shadowboxing/pose-core',
+                '@shadowboxing/pose-core/*',
+                '@shadowboxing/renderer-three',
+                '@shadowboxing/renderer-three/*',
+              ],
+              message: 'tools/* may import only game-core and pose-recording (ADR-0003).',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // The renderer only visualizes ready data (ADR-0003): no framework, camera or detection code.
     files: ['packages/renderer-three/**/*.ts'],
     rules: {

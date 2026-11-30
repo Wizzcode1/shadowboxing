@@ -26,5 +26,6 @@ Plan: [`ROADMAP.md`](ROADMAP.md), kontekst dla agentów: [`AGENTS.md`](AGENTS.md
 
 - `apps/web` — Angular (zoneless, standalone, Signals)
 - `packages/pose-core` — czysty TS (bez DOM i frameworków), logika detekcji
+- `packages/game-core` — czysty TS (bez DOM i frameworków, importuje tylko `zod`): kontrakt biblioteki zawodników `sbx-fighters` v1, logika walki
 
 Granice importów egzekwuje ESLint (`no-restricted-imports`), zob. ADR-0003.

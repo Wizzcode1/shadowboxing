@@ -12,6 +12,22 @@ const FORBIDDEN_FRAMEWORK_IMPORTS = [
   { group: ['@mediapipe/*'], message: 'MediaPipe is allowed only in apps/web (ADR-0002).' },
 ];
 
+// game-core receives defense as its own DefenseState; apps/web maps detector state into it.
+const FORBIDDEN_GAME_CORE_IMPORTS = [
+  ...FORBIDDEN_FRAMEWORK_IMPORTS,
+  {
+    group: [
+      '@shadowboxing/pose-core',
+      '@shadowboxing/pose-core/*',
+      '@shadowboxing/pose-recording',
+      '@shadowboxing/pose-recording/*',
+      '@shadowboxing/renderer-three',
+      '@shadowboxing/renderer-three/*',
+    ],
+    message: 'game-core imports only zod (docs/mvp2-spec.md §4); apps/web maps between modules.',
+  },
+];
+
 export default tseslint.config(
   {
     ignores: ['**/dist/**', '**/node_modules/**', '**/.angular/**', '**/coverage/**'],
@@ -65,6 +81,31 @@ export default tseslint.config(
     },
   },
   {
+    files: ['packages/game-core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: FORBIDDEN_GAME_CORE_IMPORTS }],
+    },
+  },
+  {
+    // Deterministic, platform-neutral game logic; Node APIs only in cli/ and test/.
+    files: ['packages/game-core/src/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            ...FORBIDDEN_GAME_CORE_IMPORTS,
+            {
+              group: ['node:*'],
+              message: 'Node APIs are allowed only in the packages cli/ and test/ directories.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', 'process', 'Buffer', 'require', '__dirname', '__filename'],
+    },
+  },
+  {
     // The renderer only visualizes ready data (ADR-0003): no framework, camera or detection code.
     files: ['packages/renderer-three/**/*.ts'],
     rules: {
@@ -81,6 +122,11 @@ export default tseslint.config(
               group: ['@shadowboxing/pose-core', '@shadowboxing/pose-core/*'],
               message:
                 'renderer-three takes ready data (PoseViewState); detection stays in pose-core.',
+            },
+            {
+              group: ['@shadowboxing/game-core', '@shadowboxing/game-core/*'],
+              message:
+                'renderer-three takes ready data (OpponentViewState); fight logic stays in game-core.',
             },
           ],
         },

@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "sbx-fighters"
+    },
+    "v": {
+      "type": "number",
+      "const": 1
+    },
+    "fighters": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "description": "Slug of the alias, unique in the library."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Changed (alias) name; real names never appear here."
+          },
+          "stance": {
+            "type": "string",
+            "enum": [
+              "orthodox",
+              "southpaw"
+            ]
+          },
+          "archetype": {
+            "type": "string",
+            "enum": [
+              "power",
+              "volume",
+              "pressure",
+              "counter",
+              "technician"
+            ]
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "tempo": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "accuracy": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "power": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "defense": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "aggression": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "tempo",
+              "accuracy",
+              "power",
+              "defense",
+              "aggression"
+            ],
+            "description": "Percentile ranks in the filtered population, each in [0, 1]."
+          },
+          "targets": {
+            "type": "object",
+            "properties": {
+              "head": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "body": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "legs": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "head",
+              "body",
+              "legs"
+            ],
+            "description": "Share of landed significant strikes per target; sums to 1 ± 0.01."
+          },
+          "punchMix": {
+            "type": "object",
+            "properties": {
+              "JAB": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "CROSS": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "LEAD_HOOK": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "REAR_HOOK": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "LEAD_UPPERCUT": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "REAR_UPPERCUT": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "OVERHAND": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "JAB",
+              "CROSS",
+              "LEAD_HOOK",
+              "REAR_HOOK",
+              "LEAD_UPPERCUT",
+              "REAR_UPPERCUT",
+              "OVERHAND"
+            ],
+            "additionalProperties": false,
+            "description": "Share of each punch type; every PunchType is required, sums to 1 ± 0.01."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stance",
+          "archetype",
+          "params",
+          "targets",
+          "punchMix"
+        ],
+        "title": "fighter",
+        "description": "Opponent profile compiled from fighter statistics."
+      }
+    }
+  },
+  "required": [
+    "format",
+    "v",
+    "fighters"
+  ],
+  "title": "sbx-fighters v1",
+  "description": "Library of opponent profiles."
+}

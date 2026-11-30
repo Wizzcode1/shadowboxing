@@ -1,0 +1,75 @@
+{
+  "format": "sbx-fighters",
+  "v": 1,
+  "fighters": [
+    {
+      "id": "dex-volley",
+      "name": "Dex Volley",
+      "stance": "orthodox",
+      "archetype": "volume",
+      "params": {
+        "tempo": 0.9,
+        "accuracy": 0.6,
+        "power": 0.35,
+        "defense": 0.5,
+        "aggression": 0.55
+      },
+      "targets": { "head": 0.64, "body": 0.24, "legs": 0.12 },
+      "punchMix": {
+        "JAB": 0.383,
+        "CROSS": 0.198,
+        "LEAD_HOOK": 0.169,
+        "REAR_HOOK": 0.137,
+        "LEAD_UPPERCUT": 0.034,
+        "REAR_UPPERCUT": 0.04,
+        "OVERHAND": 0.04
+      }
+    },
+    {
+      "id": "hank-hammer",
+      "name": "Hank Hammer",
+      "stance": "southpaw",
+      "archetype": "power",
+      "params": {
+        "tempo": 0.45,
+        "accuracy": 0.52,
+        "power": 0.88,
+        "defense": 0.3,
+        "aggression": 0.6
+      },
+      "targets": { "head": 0.78, "body": 0.15, "legs": 0.07 },
+      "punchMix": {
+        "JAB": 0.236,
+        "CROSS": 0.197,
+        "LEAD_HOOK": 0.183,
+        "REAR_HOOK": 0.211,
+        "LEAD_UPPERCUT": 0.041,
+        "REAR_UPPERCUT": 0.057,
+        "OVERHAND": 0.076
+      }
+    },
+    {
+      "id": "sol-riposte",
+      "name": "Sol Riposte",
+      "stance": "orthodox",
+      "archetype": "counter",
+      "params": {
+        "tempo": 0.4,
+        "accuracy": 0.75,
+        "power": 0.5,
+        "defense": 0.85,
+        "aggression": 0.25
+      },
+      "targets": { "head": 0.58, "body": 0.27, "legs": 0.15 },
+      "punchMix": {
+        "JAB": 0.285,
+        "CROSS": 0.236,
+        "LEAD_HOOK": 0.203,
+        "REAR_HOOK": 0.15,
+        "LEAD_UPPERCUT": 0.038,
+        "REAR_UPPERCUT": 0.044,
+        "OVERHAND": 0.044
+      }
+    }
+  ]
+}
